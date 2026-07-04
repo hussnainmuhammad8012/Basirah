@@ -31,6 +31,12 @@ QueryExecutor openEncryptedConnection(String passphrase) {
 
     return NativeDatabase.createInBackground(
       file,
+      isolateSetup: () async {
+        if (Platform.isAndroid) {
+          await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
+        }
+        open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
+      },
       setup: (Database rawDb) {
         rawDb.execute("PRAGMA key = '$passphrase';");
         rawDb.execute('PRAGMA cipher_page_size = 4096;');

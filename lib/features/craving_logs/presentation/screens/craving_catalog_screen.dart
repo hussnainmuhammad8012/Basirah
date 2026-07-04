@@ -44,6 +44,7 @@ class CravingCatalogScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showEditor(context, ref),
+        tooltip: 'Add craving',
         child: const Icon(Icons.add),
       ),
       body: Column(

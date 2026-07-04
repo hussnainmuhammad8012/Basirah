@@ -291,6 +291,16 @@ void main() {
           await database.metricsDao.mostCommonCravingCatalog(since: t(-10));
       expect(result.single.count, 1);
     });
+
+    test('until filter excludes events at or after the given time', () async {
+      await insertCravingCatalog('c1', 'Sugar');
+      await insertCravingEvent('e1', catalogId: 'c1', occurredAt: t(0));
+      await insertCravingEvent('e2', catalogId: 'c1', occurredAt: t(100));
+
+      final List<CatalogFrequency> result =
+          await database.metricsDao.mostCommonCravingCatalog(until: t(50));
+      expect(result.single.count, 1);
+    });
   });
 
   group('time-of-day distribution', () {
@@ -414,6 +424,15 @@ void main() {
       expect(summary.survivedCount, 1);
       expect(summary.averageIntensity, 6);
       expect(summary.span, const Duration(minutes: 30));
+    });
+
+    test('until filter excludes cycles started at or after the given time', () async {
+      await insertCravingCycle('cycle-1', startedAt: t(0));
+      await insertCravingCycle('cycle-2', startedAt: t(100));
+
+      final List<CravingCycleSummary> summaries =
+          await database.metricsDao.getCravingCycleSummaries(until: t(50));
+      expect(summaries.map((CravingCycleSummary s) => s.cycleId), <String>['cycle-1']);
     });
 
     test('a cycle with no events still appears with a zero event count', () async {

@@ -6,7 +6,6 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/tables/requirements_table.dart';
-import '../../../../core/utils/delta_text_codec.dart';
 import '../../domain/entities/requirement.dart';
 
 abstract final class RequirementMapper {
@@ -16,16 +15,16 @@ abstract final class RequirementMapper {
       goalId: row.goalId,
       parentRequirementId: row.parentRequirementId,
       title: row.title,
-      description: DeltaTextCodec.decodeToPlainText(row.descriptionDeltaJson),
-      whyFits: DeltaTextCodec.decodeToPlainText(row.whyFitsDeltaJson),
+      description: row.descriptionDeltaJson,
+      whyFits: row.whyFitsDeltaJson,
       importanceRating: row.importanceRating,
       expectedStartAt: row.expectedStartAt,
       expectedEndAt: row.expectedEndAt,
       startedAt: row.startedAt,
       completedAt: row.completedAt,
       status: _parseStatus(row.status),
-      overallExperience: DeltaTextCodec.decodeToPlainText(row.overallExperienceDeltaJson),
-      lessons: DeltaTextCodec.decodeToPlainText(row.lessonsDeltaJson),
+      overallExperience: row.overallExperienceDeltaJson,
+      lessons: row.lessonsDeltaJson,
       sortOrder: row.sortOrder,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
@@ -39,18 +38,16 @@ abstract final class RequirementMapper {
       goalId: Value<String?>(requirement.goalId),
       parentRequirementId: Value<String?>(requirement.parentRequirementId),
       title: Value<String>(requirement.title),
-      descriptionDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(requirement.description)),
-      whyFitsDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(requirement.whyFits)),
+      descriptionDeltaJson: Value<String?>(requirement.description),
+      whyFitsDeltaJson: Value<String?>(requirement.whyFits),
       importanceRating: Value<int?>(requirement.importanceRating),
       expectedStartAt: Value<DateTime?>(requirement.expectedStartAt),
       expectedEndAt: Value<DateTime?>(requirement.expectedEndAt),
       startedAt: Value<DateTime?>(requirement.startedAt),
       completedAt: Value<DateTime?>(requirement.completedAt),
       status: Value<String>(_statusToString(requirement.status)),
-      overallExperienceDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(requirement.overallExperience)),
-      lessonsDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(requirement.lessons)),
+      overallExperienceDeltaJson: Value<String?>(requirement.overallExperience),
+      lessonsDeltaJson: Value<String?>(requirement.lessons),
       sortOrder: Value<int>(requirement.sortOrder),
       createdAt: Value<DateTime>(requirement.createdAt),
       updatedAt: Value<DateTime>(requirement.updatedAt),

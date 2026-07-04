@@ -29,6 +29,10 @@ class NotificationService {
   static const String _endOfDayChannelId = 'basirah_end_of_day';
   static const String _endOfDayChannelName = 'End-of-day review';
 
+  static const int backupReminderId = 1002;
+  static const String _backupChannelId = 'basirah_backup_reminder';
+  static const String _backupChannelName = 'Backup reminder';
+
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
 
@@ -111,6 +115,48 @@ class NotificationService {
 
   Future<void> cancelEndOfDayReminder() async {
     await _plugin.cancel(endOfDayReminderId);
+  }
+
+  /// Schedules (or reschedules) a one-off "time for a backup" reminder at
+  /// the given absolute local [at] time (plan section 7.13, "Implement
+  /// scheduled backup reminder"). Re-armed on every app startup and after
+  /// every successful backup with a new [at], since this is a single
+  /// reminder rather than a recurring OS-level schedule (local
+  /// notification plugins do not support arbitrary "every N days"
+  /// intervals out of the box).
+  Future<void> scheduleBackupReminder({required DateTime at}) async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    await cancelBackupReminder();
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      _backupChannelId,
+      _backupChannelName,
+      channelDescription: 'A reminder to create a fresh encrypted backup of your Basirah data.',
+      importance: Importance.low,
+      priority: Priority.low,
+    );
+    const NotificationDetails details = NotificationDetails(android: androidDetails);
+
+    try {
+      await _plugin.zonedSchedule(
+        backupReminderId,
+        'Back up your data',
+        'It has been a while since your last encrypted backup of Basirah.',
+        tz.TZDateTime.from(at, tz.local),
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (error) {
+      debugPrint('NotificationService: backup reminder scheduling failed: $error');
+    }
+  }
+
+  Future<void> cancelBackupReminder() async {
+    await _plugin.cancel(backupReminderId);
   }
 
   tz.TZDateTime _nextInstanceOfLocalTime(int hour, int minute) {

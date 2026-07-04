@@ -14,6 +14,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../rich_notes/presentation/widgets/attachments_gallery.dart';
 import '../../../../core/widgets/cycle_status_badge.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../cycle_groups/domain/entities/cycle_group.dart';
@@ -105,38 +107,7 @@ class ProcrastinationCycleDetailScreen extends ConsumerWidget {
                   }
                   return Column(
                     children: events
-                        .map(
-                          (ProcrastinationEvent event) => Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                            child: BasirahCard(
-                              child: Row(
-                                children: <Widget>[
-                                  CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: AppColors.background,
-                                    child: Text('${event.sequenceInCycle ?? '-'}'),
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          event.startedAt.toLocal().toString().split('.').first,
-                                          style: AppTypography.bodyMedium,
-                                        ),
-                                        Text(
-                                          '${event.durationMinutes ?? '-'} min \u2022 ${event.outcome.name}',
-                                          style: AppTypography.subtitle,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        )
+                        .map((ProcrastinationEvent event) => _ProcrastinationEventTile(event: event))
                         .toList(),
                   );
                 },
@@ -296,6 +267,143 @@ class _CycleGroupRow extends ConsumerWidget {
           const SizedBox(width: AppSpacing.xs),
           const Icon(Icons.edit_outlined, size: 14, color: AppColors.subtitle),
         ],
+      ),
+    );
+  }
+}
+
+class _ProcrastinationEventTile extends StatefulWidget {
+  const _ProcrastinationEventTile({required this.event});
+
+  final ProcrastinationEvent event;
+
+  @override
+  State<_ProcrastinationEventTile> createState() => _ProcrastinationEventTileState();
+}
+
+class _ProcrastinationEventTileState extends State<_ProcrastinationEventTile> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ProcrastinationEvent event = widget.event;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: BasirahCard(
+        child: InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundColor: AppColors.background,
+                      child: Text('${event.sequenceInCycle ?? '-'}'),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            event.startedAt.toLocal().toString().split('.').first,
+                            style: AppTypography.bodyMedium,
+                          ),
+                          Text(
+                            '${event.durationMinutes ?? "-"} min \u2022 ${event.outcome.name.toUpperCase()}',
+                            style: AppTypography.subtitle,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      _expanded ? Icons.expand_less : Icons.expand_more,
+                      color: AppColors.subtitle,
+                    ),
+                  ],
+                ),
+                if (_expanded) ...<Widget>[
+                  const Divider(height: AppSpacing.lg),
+                  if (event.requirementPart != null) ...<Widget>[
+                    Text('Requirement Part Delayed:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.requirementPart),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.whyThisPartCausedDelay != null) ...<Widget>[
+                    Text('Why it caused procrastination:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.whyThisPartCausedDelay),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.emotionalState != null) ...<Widget>[
+                    Text(
+                      'Emotional State: ${event.emotionalState}',
+                      style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.whatFixedIt != null) ...<Widget>[
+                    Text('What finally fixed it:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.whatFixedIt),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.howReturned != null) ...<Widget>[
+                    Text('How you returned to focus:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.howReturned),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.note != null) ...<Widget>[
+                    Text('Notes:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.note),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  AttachmentsGallery(ownerType: 'procrastination_event', ownerId: event.id),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: <Widget>[
+                      Chip(
+                        label: Text('Difficulty: ${event.difficultyRating ?? "-"}/10'),
+                        backgroundColor: AppColors.background,
+                        side: BorderSide.none,
+                        labelStyle: AppTypography.subtitle,
+                        padding: EdgeInsets.zero,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      Chip(
+                        label: Text('Clarity: ${event.clarityRating ?? "-"}/10'),
+                        backgroundColor: AppColors.background,
+                        side: BorderSide.none,
+                        labelStyle: AppTypography.subtitle,
+                        padding: EdgeInsets.zero,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      Chip(
+                        label: Text('Energy: ${event.energyRating ?? "-"}/10'),
+                        backgroundColor: AppColors.background,
+                        side: BorderSide.none,
+                        labelStyle: AppTypography.subtitle,
+                        padding: EdgeInsets.zero,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

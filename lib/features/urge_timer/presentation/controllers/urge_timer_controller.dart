@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_durations.dart';
+import '../../../../core/constants/app_settings_keys.dart';
 import '../../../../core/domain/urge_enums.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../domain/entities/grounding_note.dart';
@@ -95,6 +96,13 @@ class UrgeTimerController extends StateNotifier<UrgeTimerState> {
   Timer? _ticker;
   final int _intervalSeconds = AppDurations.urgeTimerInterval.inSeconds;
 
+  /// Read once per session start from Settings (plan section 7.14,
+  /// "Timer"): haptics on/off and whether the 15-second interval should
+  /// rotate grounding notes / pulse at all. The countdown itself always
+  /// runs the full 90 seconds regardless of these preferences.
+  bool _hapticsEnabled = true;
+  bool _intervalFeedbackEnabled = true;
+
   Future<void> start() async {
     if (state.phase == UrgeTimerPhase.running) {
       return;
@@ -104,6 +112,12 @@ class UrgeTimerController extends StateNotifier<UrgeTimerState> {
     final UrgeTimerSession session = await startUseCase();
     final List<GroundingNote> notes = await _ref.read(activeGroundingNotesProvider.future);
 
+    final appSettingsDao = _ref.read(appSettingsDaoProvider);
+    _hapticsEnabled =
+        await appSettingsDao.getValue(AppSettingsKeys.hapticsEnabled) != 'false';
+    _intervalFeedbackEnabled =
+        await appSettingsDao.getValue(AppSettingsKeys.timerIntervalTicksEnabled) != 'false';
+
     state = UrgeTimerState(
       phase: UrgeTimerPhase.running,
       session: session,
@@ -111,7 +125,9 @@ class UrgeTimerController extends StateNotifier<UrgeTimerState> {
       notes: notes,
     );
 
-    unawaited(_ref.read(hapticsServiceProvider).startPulse());
+    if (_hapticsEnabled) {
+      unawaited(_ref.read(hapticsServiceProvider).startPulse());
+    }
 
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
@@ -129,14 +145,21 @@ class UrgeTimerController extends StateNotifier<UrgeTimerState> {
       return;
     }
 
-    final bool isIntervalTick = elapsed % _intervalSeconds == 0;
+    final bool isFifteenSecondMark = elapsed % _intervalSeconds == 0;
     int nextNoteIndex = state.currentNoteIndex;
     bool shouldPromptType = state.showTypePrompt;
 
-    if (isIntervalTick) {
-      unawaited(_ref.read(hapticsServiceProvider).tickPulse());
-      if (state.notes.isNotEmpty) {
-        nextNoteIndex = (state.currentNoteIndex + 1) % state.notes.length;
+    if (isFifteenSecondMark) {
+      // The low-friction type prompt is core timer behavior (plan section
+      // 7.7) and always fires; only the haptic pulse and note rotation are
+      // gated by the "15-second interval feedback" setting.
+      if (_intervalFeedbackEnabled) {
+        if (_hapticsEnabled) {
+          unawaited(_ref.read(hapticsServiceProvider).tickPulse());
+        }
+        if (state.notes.isNotEmpty) {
+          nextNoteIndex = (state.currentNoteIndex + 1) % state.notes.length;
+        }
       }
       if (elapsed == _intervalSeconds && state.selectedType == null) {
         shouldPromptType = true;
@@ -152,7 +175,9 @@ class UrgeTimerController extends StateNotifier<UrgeTimerState> {
 
   void _completeCountdown() {
     _ticker?.cancel();
-    unawaited(_ref.read(hapticsServiceProvider).completionPulse());
+    if (_hapticsEnabled) {
+      unawaited(_ref.read(hapticsServiceProvider).completionPulse());
+    }
     state = state.copyWith(phase: UrgeTimerPhase.awaitingOutcome, showTypePrompt: false);
   }
 

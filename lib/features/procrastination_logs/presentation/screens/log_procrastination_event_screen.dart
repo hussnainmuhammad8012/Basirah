@@ -6,11 +6,15 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../../core/domain/urge_enums.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../rich_notes/presentation/widgets/attachment_picker.dart';
 import '../../../goals/domain/entities/goal.dart';
 import '../../../goals/presentation/controllers/goals_providers.dart';
 import '../../../requirements/domain/entities/requirement.dart';
@@ -45,13 +49,14 @@ class LogProcrastinationEventScreen extends ConsumerStatefulWidget {
 class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinationEventScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _durationController = TextEditingController();
-  final TextEditingController _requirementPartController = TextEditingController();
-  final TextEditingController _whyController = TextEditingController();
+  late QuillController _requirementPartController;
+  late QuillController _whyController;
   final TextEditingController _emotionalStateController = TextEditingController();
-  final TextEditingController _whatFixedItController = TextEditingController();
-  final TextEditingController _howReturnedController = TextEditingController();
-  final TextEditingController _noteController = TextEditingController();
+  late QuillController _whatFixedItController;
+  late QuillController _howReturnedController;
+  late QuillController _noteController;
 
+  late final String _eventId;
   String? _selectedCatalogId;
   bool _attachToCycle = true;
   int _difficulty = 5;
@@ -65,9 +70,15 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
   @override
   void initState() {
     super.initState();
+    _eventId = const Uuid().v4();
     _selectedCatalogId = widget.catalogId;
     _goalId = widget.goalId;
     _requirementId = widget.requirementId;
+    _requirementPartController = QuillController.basic();
+    _whyController = QuillController.basic();
+    _whatFixedItController = QuillController.basic();
+    _howReturnedController = QuillController.basic();
+    _noteController = QuillController.basic();
   }
 
   @override
@@ -91,24 +102,31 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
     setState(() => _submitting = true);
 
     final LogProcrastinationEventUseCase useCase = ref.read(logProcrastinationEventUseCaseProvider);
+    final String? reqPartJson = BasirahRichTextEditor.encodeController(_requirementPartController);
+    final String? whyJson = BasirahRichTextEditor.encodeController(_whyController);
+    final String? fixedJson = BasirahRichTextEditor.encodeController(_whatFixedItController);
+    final String? returnedJson = BasirahRichTextEditor.encodeController(_howReturnedController);
+    final String? noteJson = BasirahRichTextEditor.encodeController(_noteController);
+
     final ProcrastinationEvent event = await useCase(
       LogProcrastinationEventInput(
+        id: _eventId,
         catalogId: _selectedCatalogId,
         attachToCycle: _attachToCycle,
         explicitCycleId: widget.cycleId,
         goalId: _goalId,
         requirementId: _requirementId,
         durationMinutes: int.tryParse(_durationController.text.trim()),
-        requirementPart: _textOrNull(_requirementPartController.text),
-        whyThisPartCausedDelay: _textOrNull(_whyController.text),
+        requirementPart: reqPartJson,
+        whyThisPartCausedDelay: whyJson,
         emotionalState: _textOrNull(_emotionalStateController.text),
         difficultyRating: _difficulty,
         clarityRating: _clarity,
         energyRating: _energy,
-        whatFixedIt: _textOrNull(_whatFixedItController.text),
-        howReturned: _textOrNull(_howReturnedController.text),
+        whatFixedIt: fixedJson,
+        howReturned: returnedJson,
         outcome: _outcome,
-        note: _textOrNull(_noteController.text),
+        note: noteJson,
         endedAt: DateTime.now().toUtc(),
       ),
     );
@@ -166,15 +184,16 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
               onChanged: (bool? value) => setState(() => _attachToCycle = value ?? true),
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'Which part of the requirement caused delay',
               controller: _requirementPartController,
+              placeholder: 'Identify the delayed part...',
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'Why that part caused procrastination',
               controller: _whyController,
-              maxLines: 2,
+              placeholder: 'What was the core resistance?',
             ),
             const SizedBox(height: AppSpacing.md),
             BasirahTextField(label: 'Emotional state', controller: _emotionalStateController),
@@ -213,9 +232,17 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
               onChanged: (double value) => setState(() => _energy = value.round()),
             ),
             const SizedBox(height: AppSpacing.sm),
-            BasirahTextField(label: 'What finally fixed it', controller: _whatFixedItController, maxLines: 2),
+            BasirahRichTextEditor(
+              label: 'What finally fixed it',
+              controller: _whatFixedItController,
+              placeholder: 'What action got you back to work?',
+            ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'How you came back', controller: _howReturnedController, maxLines: 2),
+            BasirahRichTextEditor(
+              label: 'How you came back',
+              controller: _howReturnedController,
+              placeholder: 'How did you return to focus?',
+            ),
             const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<ProcrastinationOutcome>(
               initialValue: _outcome,
@@ -227,7 +254,13 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
               onChanged: (ProcrastinationOutcome? value) => setState(() => _outcome = value ?? _outcome),
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'Notes', controller: _noteController, maxLines: 3),
+            BasirahRichTextEditor(
+              label: 'Notes',
+              controller: _noteController,
+              placeholder: 'Add notes...',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AttachmentPicker(ownerType: 'procrastination_event', ownerId: _eventId),
             const SizedBox(height: AppSpacing.md),
             goalsAsync.when(
               loading: () => const SizedBox.shrink(),

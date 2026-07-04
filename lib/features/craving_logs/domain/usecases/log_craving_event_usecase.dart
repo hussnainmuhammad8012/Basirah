@@ -13,6 +13,7 @@ import '../repositories/craving_logs_repository.dart';
 
 class LogCravingEventInput {
   const LogCravingEventInput({
+    this.id,
     this.catalogId,
     this.freeTextName,
     this.attachToCycle = true,
@@ -35,6 +36,7 @@ class LogCravingEventInput {
     this.whatMadeWorse,
   });
 
+  final String? id;
   final String? catalogId;
   final String? freeTextName;
   final bool attachToCycle;
@@ -95,7 +97,7 @@ class LogCravingEventUseCase {
     }
 
     final CravingEvent event = CravingEvent(
-      id: IdGenerator.newId(),
+      id: input.id ?? IdGenerator.newId(),
       cravingCatalogId: input.catalogId,
       cravingCycleId: cycleId,
       dayPlanId: input.dayPlanId,

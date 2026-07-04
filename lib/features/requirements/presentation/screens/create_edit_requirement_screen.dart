@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:flutter_quill/flutter_quill.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
 import '../../../../core/widgets/confirmation_sheet.dart';
+import '../../../rich_notes/presentation/widgets/attachment_picker.dart';
 import '../../domain/entities/requirement.dart';
 import '../controllers/requirements_providers.dart';
 
@@ -35,8 +38,8 @@ class CreateEditRequirementScreen extends ConsumerStatefulWidget {
 class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirementScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _whyFitsController = TextEditingController();
+  late QuillController _descriptionController;
+  late QuillController _whyFitsController;
   final TextEditingController _importanceController = TextEditingController();
 
   DateTime? _expectedStartAt;
@@ -46,6 +49,13 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
   Requirement? _existing;
   bool _initialized = false;
   bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _descriptionController = QuillController.basic();
+    _whyFitsController = QuillController.basic();
+  }
 
   @override
   void dispose() {
@@ -59,15 +69,18 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
   void _populate(Requirement requirement) {
     _existing = requirement;
     _titleController.text = requirement.title;
-    _descriptionController.text = requirement.description ?? '';
-    _whyFitsController.text = requirement.whyFits ?? '';
+    
+    _descriptionController.dispose();
+    _descriptionController = BasirahRichTextEditor.createController(requirement.description);
+    
+    _whyFitsController.dispose();
+    _whyFitsController = BasirahRichTextEditor.createController(requirement.whyFits);
+    
     _importanceController.text = requirement.importanceRating?.toString() ?? '';
     _expectedStartAt = requirement.expectedStartAt;
     _expectedEndAt = requirement.expectedEndAt;
     _status = requirement.status;
   }
-
-  String? _textOrNull(String value) => value.trim().isEmpty ? null : value.trim();
 
   Future<void> _pickDate({required bool isStart}) async {
     final DateTime initial = (isStart ? _expectedStartAt : _expectedEndAt) ?? DateTime.now();
@@ -96,12 +109,14 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
 
     setState(() => _submitting = true);
     final int? importance = int.tryParse(_importanceController.text.trim());
+    final String? descriptionJson = BasirahRichTextEditor.encodeController(_descriptionController);
+    final String? whyFitsJson = BasirahRichTextEditor.encodeController(_whyFitsController);
 
     if (widget.isEditing && _existing != null) {
       final Requirement updated = _existing!.copyWith(
         title: _titleController.text,
-        description: _textOrNull(_descriptionController.text),
-        whyFits: _textOrNull(_whyFitsController.text),
+        description: descriptionJson,
+        whyFits: whyFitsJson,
         importanceRating: importance,
         expectedStartAt: _expectedStartAt,
         expectedEndAt: _expectedEndAt,
@@ -115,8 +130,8 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
         goalId: widget.goalId,
         parentRequirementId: widget.parentRequirementId,
         title: _titleController.text,
-        description: _textOrNull(_descriptionController.text),
-        whyFits: _textOrNull(_whyFitsController.text),
+        description: descriptionJson,
+        whyFits: whyFitsJson,
         importanceRating: importance,
         expectedStartAt: _expectedStartAt,
         expectedEndAt: _expectedEndAt,
@@ -176,7 +191,11 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
         title: Text(widget.isEditing ? 'Edit requirement' : 'New requirement'),
         actions: <Widget>[
           if (widget.isEditing)
-            IconButton(icon: const Icon(Icons.delete_outline), onPressed: _confirmDelete),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Delete requirement',
+              onPressed: _confirmDelete,
+            ),
         ],
       ),
       body: Form(
@@ -191,16 +210,16 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
                   (value == null || value.trim().isEmpty) ? 'Title is required' : null,
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'Explanation',
               controller: _descriptionController,
-              maxLines: 3,
+              placeholder: 'Explain this requirement...',
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'Why this fits into the goal',
               controller: _whyFitsController,
-              maxLines: 3,
+              placeholder: 'Why does this fit the goal?',
             ),
             const SizedBox(height: AppSpacing.md),
             BasirahTextField(
@@ -266,6 +285,10 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
                   }
                 },
               ),
+            ],
+            if (widget.isEditing) ...<Widget>[
+              const SizedBox(height: AppSpacing.lg),
+              AttachmentPicker(ownerType: 'requirement', ownerId: widget.requirementId!),
             ],
             const SizedBox(height: AppSpacing.xl),
             BasirahPrimaryButton(

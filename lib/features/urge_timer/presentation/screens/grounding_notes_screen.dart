@@ -25,6 +25,7 @@ class GroundingNotesScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Grounding notes')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showEditor(context, ref),
+        tooltip: 'Add grounding note',
         child: const Icon(Icons.add),
       ),
       body: notesAsync.when(

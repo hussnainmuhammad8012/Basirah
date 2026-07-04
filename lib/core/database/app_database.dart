@@ -25,6 +25,9 @@ import 'daos/app_settings_dao.dart';
 import 'daos/days_dao.dart';
 import 'daos/urge_logs_dao.dart';
 import 'daos/metrics_dao.dart';
+import 'daos/reports_dao.dart';
+import 'daos/backup_history_dao.dart';
+import 'daos/attachments_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -50,7 +53,17 @@ part 'app_database.g.dart';
     BackupHistory,
     AppSettings,
   ],
-  daos: <Type>[GoalsDao, RequirementsDao, AppSettingsDao, DaysDao, UrgeLogsDao, MetricsDao],
+  daos: <Type>[
+    GoalsDao,
+    RequirementsDao,
+    AppSettingsDao,
+    DaysDao,
+    UrgeLogsDao,
+    MetricsDao,
+    ReportsDao,
+    BackupHistoryDao,
+    AttachmentsDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);

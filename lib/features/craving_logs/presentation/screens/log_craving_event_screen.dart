@@ -7,11 +7,15 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../../../core/domain/urge_enums.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../rich_notes/presentation/widgets/attachment_picker.dart';
+import 'package:uuid/uuid.dart';
 import '../../../goals/domain/entities/goal.dart';
 import '../../../goals/presentation/controllers/goals_providers.dart';
 import '../../../requirements/domain/entities/requirement.dart';
@@ -49,11 +53,12 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
   final TextEditingController _environmentController = TextEditingController();
   final TextEditingController _peopleController = TextEditingController();
   final TextEditingController _triggerController = TextEditingController();
-  final TextEditingController _whatHappenedController = TextEditingController();
-  final TextEditingController _experienceController = TextEditingController();
-  final TextEditingController _whatHelpedController = TextEditingController();
-  final TextEditingController _whatMadeWorseController = TextEditingController();
+  late QuillController _whatHappenedController;
+  late QuillController _experienceController;
+  late QuillController _whatHelpedController;
+  late QuillController _whatMadeWorseController;
 
+  late final String _eventId;
   String? _selectedCatalogId;
   bool _attachToCycle = true;
   CauseType _causeType = CauseType.unknown;
@@ -67,9 +72,14 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
   @override
   void initState() {
     super.initState();
+    _eventId = const Uuid().v4();
     _selectedCatalogId = widget.catalogId;
     _intensity = widget.initialIntensity ?? 5;
     _outcome = _parseOutcome(widget.initialOutcome);
+    _whatHappenedController = QuillController.basic();
+    _experienceController = QuillController.basic();
+    _whatHelpedController = QuillController.basic();
+    _whatMadeWorseController = QuillController.basic();
   }
 
   UrgeOutcome _parseOutcome(String? raw) {
@@ -108,8 +118,14 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
     setState(() => _submitting = true);
 
     final LogCravingEventUseCase useCase = ref.read(logCravingEventUseCaseProvider);
+    final String? whatHappenedJson = BasirahRichTextEditor.encodeController(_whatHappenedController);
+    final String? experienceJson = BasirahRichTextEditor.encodeController(_experienceController);
+    final String? whatHelpedJson = BasirahRichTextEditor.encodeController(_whatHelpedController);
+    final String? whatMadeWorseJson = BasirahRichTextEditor.encodeController(_whatMadeWorseController);
+
     final CravingEvent event = await useCase(
       LogCravingEventInput(
+        id: _eventId,
         catalogId: _selectedCatalogId,
         freeTextName: _selectedCatalogId == null ? _textOrNull(_freeTextNameController.text) : null,
         attachToCycle: _attachToCycle,
@@ -124,10 +140,10 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
         trigger: _textOrNull(_triggerController.text),
         intensityRating: _intensity,
         outcome: _outcome,
-        whatHappened: _textOrNull(_whatHappenedController.text),
-        experience: _textOrNull(_experienceController.text),
-        whatHelped: _textOrNull(_whatHelpedController.text),
-        whatMadeWorse: _textOrNull(_whatMadeWorseController.text),
+        whatHappened: whatHappenedJson,
+        experience: experienceJson,
+        whatHelped: whatHelpedJson,
+        whatMadeWorse: whatMadeWorseJson,
       ),
     );
 
@@ -239,16 +255,28 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
               onChanged: (UrgeOutcome? value) => setState(() => _outcome = value ?? _outcome),
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'What happened', controller: _whatHappenedController, maxLines: 3),
+            BasirahRichTextEditor(
+              label: 'What happened',
+              controller: _whatHappenedController,
+              placeholder: 'What happened?',
+            ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'Experience', controller: _experienceController, maxLines: 3),
+            BasirahRichTextEditor(
+              label: 'Experience',
+              controller: _experienceController,
+              placeholder: 'Describe the raw feelings...',
+            ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'What helped', controller: _whatHelpedController, maxLines: 2),
+            BasirahRichTextEditor(
+              label: 'What helped',
+              controller: _whatHelpedController,
+              placeholder: 'What helped resist it?',
+            ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'What made it worse',
               controller: _whatMadeWorseController,
-              maxLines: 2,
+              placeholder: 'What made the craving worse?',
             ),
             const SizedBox(height: AppSpacing.md),
             goalsAsync.when(
@@ -298,6 +326,8 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
                 },
               ),
             ],
+            const SizedBox(height: AppSpacing.md),
+            AttachmentPicker(ownerType: 'craving_event', ownerId: _eventId),
             const SizedBox(height: AppSpacing.xl),
             BasirahPrimaryButton(label: 'Save', isLoading: _submitting, onPressed: _submit),
           ],

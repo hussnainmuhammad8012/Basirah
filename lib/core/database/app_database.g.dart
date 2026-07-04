@@ -15734,6 +15734,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final DaysDao daysDao = DaysDao(this as AppDatabase);
   late final UrgeLogsDao urgeLogsDao = UrgeLogsDao(this as AppDatabase);
   late final MetricsDao metricsDao = MetricsDao(this as AppDatabase);
+  late final ReportsDao reportsDao = ReportsDao(this as AppDatabase);
+  late final BackupHistoryDao backupHistoryDao = BackupHistoryDao(
+    this as AppDatabase,
+  );
+  late final AttachmentsDao attachmentsDao = AttachmentsDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

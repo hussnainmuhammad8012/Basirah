@@ -29,6 +29,7 @@ class CycleGroupsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Cycle groups')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showEditor(context, ref),
+        tooltip: 'Add cycle group',
         child: const Icon(Icons.add),
       ),
       body: groupsAsync.when(

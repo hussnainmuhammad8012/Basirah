@@ -10,7 +10,6 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/tables/goals_table.dart';
-import '../../../../core/utils/delta_text_codec.dart';
 import '../../domain/entities/goal.dart';
 
 abstract final class GoalMapper {
@@ -18,9 +17,9 @@ abstract final class GoalMapper {
     return Goal(
       id: row.id,
       title: row.title,
-      description: DeltaTextCodec.decodeToPlainText(row.descriptionDeltaJson),
-      why: DeltaTextCodec.decodeToPlainText(row.whyDeltaJson),
-      fulfillmentPlan: DeltaTextCodec.decodeToPlainText(row.fulfillmentPlanDeltaJson),
+      description: row.descriptionDeltaJson,
+      why: row.whyDeltaJson,
+      fulfillmentPlan: row.fulfillmentPlanDeltaJson,
       createdAt: row.createdAt,
       expectedStartAt: row.expectedStartAt,
       expectedEndAt: row.expectedEndAt,
@@ -30,10 +29,10 @@ abstract final class GoalMapper {
       status: _parseStatus(row.status),
       progressStrategy: _parseProgressStrategy(row.progressStrategy),
       completedAt: row.completedAt,
-      finalResult: DeltaTextCodec.decodeToPlainText(row.finalResultDeltaJson),
-      lessons: DeltaTextCodec.decodeToPlainText(row.lessonsDeltaJson),
-      mistakesToAvoid: DeltaTextCodec.decodeToPlainText(row.mistakesToAvoidDeltaJson),
-      futureImprovements: DeltaTextCodec.decodeToPlainText(row.futureImprovementsDeltaJson),
+      finalResult: row.finalResultDeltaJson,
+      lessons: row.lessonsDeltaJson,
+      mistakesToAvoid: row.mistakesToAvoidDeltaJson,
+      futureImprovements: row.futureImprovementsDeltaJson,
       sortOrder: row.sortOrder,
       updatedAt: row.updatedAt,
       deletedAt: row.deletedAt,
@@ -44,10 +43,9 @@ abstract final class GoalMapper {
     return GoalsCompanion(
       id: Value<String>(goal.id),
       title: Value<String>(goal.title),
-      descriptionDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(goal.description)),
-      whyDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(goal.why)),
-      fulfillmentPlanDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(goal.fulfillmentPlan)),
+      descriptionDeltaJson: Value<String?>(goal.description),
+      whyDeltaJson: Value<String?>(goal.why),
+      fulfillmentPlanDeltaJson: Value<String?>(goal.fulfillmentPlan),
       createdAt: Value<DateTime>(goal.createdAt),
       expectedStartAt: Value<DateTime?>(goal.expectedStartAt),
       expectedEndAt: Value<DateTime?>(goal.expectedEndAt),
@@ -57,12 +55,10 @@ abstract final class GoalMapper {
       status: Value<String>(_statusToString(goal.status)),
       progressStrategy: Value<String>(_progressStrategyToString(goal.progressStrategy)),
       completedAt: Value<DateTime?>(goal.completedAt),
-      finalResultDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(goal.finalResult)),
-      lessonsDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(goal.lessons)),
-      mistakesToAvoidDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(goal.mistakesToAvoid)),
-      futureImprovementsDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(goal.futureImprovements)),
+      finalResultDeltaJson: Value<String?>(goal.finalResult),
+      lessonsDeltaJson: Value<String?>(goal.lessons),
+      mistakesToAvoidDeltaJson: Value<String?>(goal.mistakesToAvoid),
+      futureImprovementsDeltaJson: Value<String?>(goal.futureImprovements),
       sortOrder: Value<int>(goal.sortOrder),
       updatedAt: Value<DateTime>(goal.updatedAt),
       deletedAt: Value<DateTime?>(goal.deletedAt),

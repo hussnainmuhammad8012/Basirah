@@ -13,6 +13,7 @@ import '../repositories/procrastination_logs_repository.dart';
 
 class LogProcrastinationEventInput {
   const LogProcrastinationEventInput({
+    this.id,
     this.catalogId,
     this.attachToCycle = true,
     this.explicitCycleId,
@@ -34,6 +35,7 @@ class LogProcrastinationEventInput {
     this.note,
   });
 
+  final String? id;
   final String? catalogId;
   final bool attachToCycle;
   final String? explicitCycleId;
@@ -95,7 +97,7 @@ class LogProcrastinationEventUseCase {
     }
 
     final ProcrastinationEvent event = ProcrastinationEvent(
-      id: IdGenerator.newId(),
+      id: input.id ?? IdGenerator.newId(),
       procrastinationCatalogId: input.catalogId,
       procrastinationCycleId: cycleId,
       dayPlanId: input.dayPlanId,

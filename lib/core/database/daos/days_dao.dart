@@ -65,6 +65,15 @@ class DaysDao extends DatabaseAccessor<AppDatabase> with _$DaysDaoMixin {
         .getSingleOrNull();
   }
 
+  /// All day plans, most recent first, used by the Reports module's day
+  /// picker (plan section 7.12, "Daily report").
+  Stream<List<DayPlanRow>> watchAllDayPlans({int limit = 90}) {
+    return (select(dayPlans)
+          ..orderBy(<OrderClauseGenerator<DayPlans>>[(DayPlans d) => OrderingTerm.desc(d.localDate)])
+          ..limit(limit))
+        .watch();
+  }
+
   Future<void> insertDayPlan(DayPlansCompanion entry) => into(dayPlans).insert(entry);
 
   Future<bool> updateDayPlan(DayPlansCompanion entry) => update(dayPlans).replace(entry);

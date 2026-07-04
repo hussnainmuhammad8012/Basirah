@@ -26,42 +26,54 @@ class CravingOutcomeChart extends StatelessWidget {
         .reduce((int a, int b) => a > b ? a : b)
         .toDouble();
 
+    // fl_chart's BarChart has no built-in screen-reader semantics, so this
+    // gives assistive tech one readable summary instead of silence (or
+    // noisy, meaningless per-shape traversal).
+    final String semanticLabel =
+        'Craving outcomes chart: ${counts.survived} survived, ${counts.failed} failed, '
+        '${counts.grey} unclear, out of ${counts.total} total.';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        SizedBox(
-          height: 140,
-          child: BarChart(
-            BarChartData(
-              maxY: maxY <= 0 ? 1 : maxY * 1.2,
-              gridData: const FlGridData(show: false),
-              borderData: FlBorderData(show: false),
-              titlesData: FlTitlesData(
-                leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    getTitlesWidget: (double value, TitleMeta meta) {
-                      final String label = switch (value.toInt()) {
-                        0 => 'Survived',
-                        1 => 'Failed',
-                        _ => 'Grey',
-                      };
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(label, style: AppTypography.label),
-                      );
-                    },
+        Semantics(
+          label: semanticLabel,
+          child: ExcludeSemantics(
+            child: SizedBox(
+              height: 140,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY <= 0 ? 1 : maxY * 1.2,
+                  gridData: const FlGridData(show: false),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (double value, TitleMeta meta) {
+                          final String label = switch (value.toInt()) {
+                            0 => 'Survived',
+                            1 => 'Failed',
+                            _ => 'Grey',
+                          };
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(label, style: AppTypography.label),
+                          );
+                        },
+                      ),
+                    ),
                   ),
+                  barGroups: <BarChartGroupData>[
+                    _bar(0, counts.survived, AppColors.success),
+                    _bar(1, counts.failed, AppColors.danger),
+                    _bar(2, counts.grey, AppColors.warning),
+                  ],
                 ),
               ),
-              barGroups: <BarChartGroupData>[
-                _bar(0, counts.survived, AppColors.success),
-                _bar(1, counts.failed, AppColors.danger),
-                _bar(2, counts.grey, AppColors.warning),
-              ],
             ),
           ),
         ),

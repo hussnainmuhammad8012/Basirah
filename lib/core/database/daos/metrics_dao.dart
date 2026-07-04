@@ -197,7 +197,12 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
   /// sections": "Time allocation"). Filters on the owning day plan's
   /// local date so "today"/"this week" filters line up with what the
   /// user actually sees on the day-planning screens.
-  Future<WorkStats> getOverallWorkStats({DateTime? since}) async {
+  Future<WorkStats> getOverallWorkStats({DateTime? since, DateTime? until}) async {
+    final String untilClause = until == null ? '' : 'AND dp.local_date < ?';
+    final List<Variable<Object>> variables = <Variable<Object>>[
+      Variable<DateTime>(since ?? epoch),
+      if (until != null) Variable<DateTime>(until),
+    ];
     final QueryRow row = (await customSelect(
       'SELECT '
       'COALESCE(SUM(dt.planned_minutes), 0) AS planned, '
@@ -206,8 +211,8 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
       'COUNT(DISTINCT CASE WHEN dt.actual_minutes IS NOT NULL AND dt.actual_minutes > 0 THEN dt.day_plan_id END) AS days_worked, '
       'AVG(dt.quality_rating) AS avg_quality '
       'FROM day_targets dt JOIN day_plans dp ON dt.day_plan_id = dp.id '
-      'WHERE dp.local_date >= ?',
-      variables: <Variable<Object>>[Variable<DateTime>(since ?? epoch)],
+      'WHERE dp.local_date >= ? $untilClause',
+      variables: variables,
     ).get())
         .single;
 
@@ -267,16 +272,24 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
   /// Craving outcome totals across every logged event, for the dashboard's
   /// "Today"/"This week" overview and "You survived X% of recorded urges"
   /// style insights (plan section 7.11, "Example insights").
-  Future<CravingOutcomeCounts> getOverallCravingOutcomeCounts({DateTime? since}) {
-    return _cravingOutcomeCounts(since: since);
+  Future<CravingOutcomeCounts> getOverallCravingOutcomeCounts({DateTime? since, DateTime? until}) {
+    return _cravingOutcomeCounts(since: since, until: until);
   }
 
-  Future<CravingOutcomeCounts> _cravingOutcomeCounts({String? column, String? id, DateTime? since}) async {
+  Future<CravingOutcomeCounts> _cravingOutcomeCounts({
+    String? column,
+    String? id,
+    DateTime? since,
+    DateTime? until,
+  }) async {
+    final String untilClause = until == null ? '' : 'AND occurred_at < ?';
     final String whereClause =
-        column == null ? 'WHERE occurred_at >= ?' : 'WHERE $column = ? AND occurred_at >= ?';
-    final List<Variable<Object>> variables = column == null
-        ? <Variable<Object>>[Variable<DateTime>(since ?? epoch)]
-        : <Variable<Object>>[Variable<String>(id!), Variable<DateTime>(since ?? epoch)];
+        column == null ? 'WHERE occurred_at >= ? $untilClause' : 'WHERE $column = ? AND occurred_at >= ? $untilClause';
+    final List<Variable<Object>> variables = <Variable<Object>>[
+      if (column != null) Variable<String>(id!),
+      Variable<DateTime>(since ?? epoch),
+      if (until != null) Variable<DateTime>(until),
+    ];
 
     final QueryRow row = (await customSelect(
       'SELECT '
@@ -310,16 +323,25 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
   /// Procrastination totals across every logged event, for the dashboard's
   /// "Today"/"This week" overview (plan section 7.11, "Dashboard
   /// sections").
-  Future<ProcrastinationStats> getOverallProcrastinationStats({DateTime? since}) {
-    return _procrastinationStats(since: since);
+  Future<ProcrastinationStats> getOverallProcrastinationStats({DateTime? since, DateTime? until}) {
+    return _procrastinationStats(since: since, until: until);
   }
 
-  Future<ProcrastinationStats> _procrastinationStats({String? column, String? id, DateTime? since}) async {
-    final String whereClause =
-        column == null ? 'WHERE started_at >= ?' : 'WHERE $column = ? AND started_at >= ?';
-    final List<Variable<Object>> variables = column == null
-        ? <Variable<Object>>[Variable<DateTime>(since ?? epoch)]
-        : <Variable<Object>>[Variable<String>(id!), Variable<DateTime>(since ?? epoch)];
+  Future<ProcrastinationStats> _procrastinationStats({
+    String? column,
+    String? id,
+    DateTime? since,
+    DateTime? until,
+  }) async {
+    final String untilClause = until == null ? '' : 'AND started_at < ?';
+    final String whereClause = column == null
+        ? 'WHERE started_at >= ? $untilClause'
+        : 'WHERE $column = ? AND started_at >= ? $untilClause';
+    final List<Variable<Object>> variables = <Variable<Object>>[
+      if (column != null) Variable<String>(id!),
+      Variable<DateTime>(since ?? epoch),
+      if (until != null) Variable<DateTime>(until),
+    ];
 
     final QueryRow row = (await customSelect(
       'SELECT COUNT(*) AS events, COALESCE(SUM(duration_minutes), 0) AS minutes '
@@ -336,31 +358,34 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
 
   // ---- Craving patterns (plan section 7.8, "Pattern metrics") ----
 
-  Future<List<CatalogFrequency>> mostCommonCravingCatalog({int limit = 5, DateTime? since}) {
-    return _cravingCatalogFrequency(limit: limit, since: since);
+  Future<List<CatalogFrequency>> mostCommonCravingCatalog({int limit = 5, DateTime? since, DateTime? until}) {
+    return _cravingCatalogFrequency(limit: limit, since: since, until: until);
   }
 
-  Future<List<CatalogFrequency>> mostFailedCravingCatalog({int limit = 5, DateTime? since}) {
-    return _cravingCatalogFrequency(limit: limit, since: since, outcomeFilter: 'failed');
+  Future<List<CatalogFrequency>> mostFailedCravingCatalog({int limit = 5, DateTime? since, DateTime? until}) {
+    return _cravingCatalogFrequency(limit: limit, since: since, until: until, outcomeFilter: 'failed');
   }
 
-  Future<List<CatalogFrequency>> mostSurvivedCravingCatalog({int limit = 5, DateTime? since}) {
-    return _cravingCatalogFrequency(limit: limit, since: since, outcomeFilter: 'survived');
+  Future<List<CatalogFrequency>> mostSurvivedCravingCatalog({int limit = 5, DateTime? since, DateTime? until}) {
+    return _cravingCatalogFrequency(limit: limit, since: since, until: until, outcomeFilter: 'survived');
   }
 
   Future<List<CatalogFrequency>> _cravingCatalogFrequency({
     required int limit,
     DateTime? since,
+    DateTime? until,
     String? outcomeFilter,
   }) async {
     final String outcomeClause = outcomeFilter == null ? '' : "AND ce.outcome = '$outcomeFilter'";
+    final String untilClause = until == null ? '' : 'AND ce.occurred_at < ?';
     final List<QueryRow> rows = await customSelect(
       'SELECT cc.id AS catalog_id, cc.name AS name, COUNT(*) AS count '
       'FROM craving_events ce JOIN craving_catalog cc ON ce.craving_catalog_id = cc.id '
-      'WHERE ce.occurred_at >= ? $outcomeClause '
+      'WHERE ce.occurred_at >= ? $untilClause $outcomeClause '
       'GROUP BY cc.id ORDER BY count DESC LIMIT ?',
       variables: <Variable<Object>>[
         Variable<DateTime>(since ?? epoch),
+        if (until != null) Variable<DateTime>(until),
         Variable<int>(limit),
       ],
     ).get();
@@ -380,10 +405,14 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
   /// Bucketing happens in Dart (rather than via SQLite's `strftime`) so
   /// this does not depend on how Drift happens to serialize `DateTime`
   /// columns internally (unix seconds vs. ISO-8601 text).
-  Future<List<HourBucketCount>> cravingTimeOfDayDistribution({DateTime? since}) async {
+  Future<List<HourBucketCount>> cravingTimeOfDayDistribution({DateTime? since, DateTime? until}) async {
+    final String untilClause = until == null ? '' : 'AND occurred_at < ?';
     final List<QueryRow> rows = await customSelect(
-      'SELECT occurred_at FROM craving_events WHERE occurred_at >= ?',
-      variables: <Variable<Object>>[Variable<DateTime>(since ?? epoch)],
+      'SELECT occurred_at FROM craving_events WHERE occurred_at >= ? $untilClause',
+      variables: <Variable<Object>>[
+        Variable<DateTime>(since ?? epoch),
+        if (until != null) Variable<DateTime>(until),
+      ],
     ).get();
 
     final Map<int, int> counts = <int, int>{};
@@ -402,15 +431,21 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
   /// mirroring [mostCommonCravingCatalog] for the dashboard's
   /// "Procrastination patterns" section (plan section 7.11, "Dashboard
   /// sections").
-  Future<List<CatalogFrequency>> mostCommonProcrastinationCatalog({int limit = 5, DateTime? since}) async {
+  Future<List<CatalogFrequency>> mostCommonProcrastinationCatalog({
+    int limit = 5,
+    DateTime? since,
+    DateTime? until,
+  }) async {
+    final String untilClause = until == null ? '' : 'AND pe.started_at < ?';
     final List<QueryRow> rows = await customSelect(
       'SELECT pc.id AS catalog_id, pc.name AS name, COUNT(*) AS count '
       'FROM procrastination_events pe JOIN procrastination_catalog pc '
       'ON pe.procrastination_catalog_id = pc.id '
-      'WHERE pe.started_at >= ? '
+      'WHERE pe.started_at >= ? $untilClause '
       'GROUP BY pc.id ORDER BY count DESC LIMIT ?',
       variables: <Variable<Object>>[
         Variable<DateTime>(since ?? epoch),
+        if (until != null) Variable<DateTime>(until),
         Variable<int>(limit),
       ],
     ).get();
@@ -431,15 +466,18 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
   Future<List<RequirementMinutesRow>> procrastinationMinutesByRequirement({
     int limit = 5,
     DateTime? since,
+    DateTime? until,
   }) async {
+    final String untilClause = until == null ? '' : 'AND pe.started_at < ?';
     final List<QueryRow> rows = await customSelect(
       'SELECT r.id AS requirement_id, r.title AS title, '
       'COALESCE(SUM(pe.duration_minutes), 0) AS minutes, COUNT(*) AS events '
       'FROM procrastination_events pe JOIN requirements r ON pe.requirement_id = r.id '
-      'WHERE pe.started_at >= ? '
+      'WHERE pe.started_at >= ? $untilClause '
       'GROUP BY r.id ORDER BY minutes DESC LIMIT ?',
       variables: <Variable<Object>>[
         Variable<DateTime>(since ?? epoch),
+        if (until != null) Variable<DateTime>(until),
         Variable<int>(limit),
       ],
     ).get();
@@ -456,7 +494,8 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
 
   // ---- Cycle repetition analysis (plan section 7.11, "Implementation") ----
 
-  Future<List<CravingCycleSummary>> getCravingCycleSummaries({DateTime? since}) async {
+  Future<List<CravingCycleSummary>> getCravingCycleSummaries({DateTime? since, DateTime? until}) async {
+    final String untilClause = until == null ? '' : 'AND cc.started_at < ?';
     final List<QueryRow> rows = await customSelect(
       'SELECT cc.id AS cycle_id, cc.primary_craving_catalog_id AS catalog_id, '
       'cc.cycle_group_id AS cycle_group_id, cc.goal_id AS goal_id, '
@@ -468,9 +507,12 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
       'AVG(ce.intensity_rating) AS avg_intensity, '
       'MIN(ce.occurred_at) AS first_event_at, MAX(ce.occurred_at) AS last_event_at '
       'FROM craving_cycles cc LEFT JOIN craving_events ce ON ce.craving_cycle_id = cc.id '
-      'WHERE cc.started_at >= ? '
+      'WHERE cc.started_at >= ? $untilClause '
       'GROUP BY cc.id',
-      variables: <Variable<Object>>[Variable<DateTime>(since ?? epoch)],
+      variables: <Variable<Object>>[
+        Variable<DateTime>(since ?? epoch),
+        if (until != null) Variable<DateTime>(until),
+      ],
     ).get();
 
     return rows
@@ -493,7 +535,11 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
         .toList(growable: false);
   }
 
-  Future<List<ProcrastinationCycleSummary>> getProcrastinationCycleSummaries({DateTime? since}) async {
+  Future<List<ProcrastinationCycleSummary>> getProcrastinationCycleSummaries({
+    DateTime? since,
+    DateTime? until,
+  }) async {
+    final String untilClause = until == null ? '' : 'AND pc.started_at < ?';
     final List<QueryRow> rows = await customSelect(
       'SELECT pc.id AS cycle_id, pc.primary_procrastination_catalog_id AS catalog_id, '
       'pc.cycle_group_id AS cycle_group_id, pc.goal_id AS goal_id, '
@@ -503,9 +549,12 @@ class MetricsDao extends DatabaseAccessor<AppDatabase> with _$MetricsDaoMixin {
       'MAX(pe.duration_minutes) AS longest_event_minutes '
       'FROM procrastination_cycles pc LEFT JOIN procrastination_events pe '
       'ON pe.procrastination_cycle_id = pc.id '
-      'WHERE pc.started_at >= ? '
+      'WHERE pc.started_at >= ? $untilClause '
       'GROUP BY pc.id',
-      variables: <Variable<Object>>[Variable<DateTime>(since ?? epoch)],
+      variables: <Variable<Object>>[
+        Variable<DateTime>(since ?? epoch),
+        if (until != null) Variable<DateTime>(until),
+      ],
     ).get();
 
     return rows

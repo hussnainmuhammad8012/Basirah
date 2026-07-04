@@ -10,6 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_card.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../rich_notes/presentation/widgets/attachments_gallery.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../domain/entities/requirement.dart';
@@ -34,6 +36,7 @@ class RequirementDetailScreen extends ConsumerWidget {
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Edit requirement',
             onPressed: () {
               final Requirement? requirement = requirementAsync.value;
               context.push(
@@ -77,13 +80,13 @@ class RequirementDetailScreen extends ConsumerWidget {
               ),
               if (requirement.description != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.sm),
-                Text(requirement.description!, style: AppTypography.bodyMedium),
+                BasirahRichTextDisplay(jsonString: requirement.description),
               ],
               if (requirement.whyFits != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.md),
                 const Text('Why this fits', style: AppTypography.titleMedium),
                 const SizedBox(height: 4),
-                Text(requirement.whyFits!, style: AppTypography.bodyMedium),
+                BasirahRichTextDisplay(jsonString: requirement.whyFits),
               ],
               if (requirement.importanceRating != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.md),
@@ -92,6 +95,8 @@ class RequirementDetailScreen extends ConsumerWidget {
                   style: AppTypography.subtitle,
                 ),
               ],
+              const SizedBox(height: AppSpacing.md),
+              AttachmentsGallery(ownerType: 'requirement', ownerId: requirement.id),
               const SizedBox(height: AppSpacing.lg),
               _ResistanceCard(requirementId: requirementId),
               const SizedBox(height: AppSpacing.lg),

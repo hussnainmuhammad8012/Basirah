@@ -1,14 +1,13 @@
 /// Defines the Basirah navigation graph using `go_router`.
 ///
-/// Screens for modules not yet implemented use `ComingSoonScreen` so
-/// navigation stays fully wired while features are built phase by phase
-/// (plan Phase 1, "Add route skeletons").
+/// As of Phase 8, every route in the plan maps to a real screen; no
+/// `ComingSoonScreen` placeholders remain.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/widgets/coming_soon_screen.dart';
+import '../../features/backup_restore/presentation/screens/backup_home_screen.dart';
 import '../../features/craving_logs/presentation/screens/craving_catalog_screen.dart';
 import '../../features/craving_logs/presentation/screens/craving_cycle_detail_screen.dart';
 import '../../features/craving_logs/presentation/screens/craving_cycles_screen.dart';
@@ -27,8 +26,12 @@ import '../../features/procrastination_logs/presentation/screens/log_procrastina
 import '../../features/procrastination_logs/presentation/screens/procrastination_catalog_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/procrastination_cycle_detail_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/procrastination_cycles_screen.dart';
+import '../../features/reports/presentation/screens/reports_home_screen.dart';
 import '../../features/requirements/presentation/screens/create_edit_requirement_screen.dart';
 import '../../features/requirements/presentation/screens/requirement_detail_screen.dart';
+import '../../features/settings/presentation/screens/lock_screen.dart';
+import '../../features/settings/presentation/screens/pin_setup_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/urge_timer/presentation/screens/grounding_notes_screen.dart';
 import '../../features/urge_timer/presentation/screens/urge_timer_screen.dart';
 import 'route_names.dart';
@@ -43,8 +46,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
       ),
       GoRoute(
         path: RouteNames.lock,
-        builder: (BuildContext context, GoRouterState state) =>
-            const ComingSoonScreen(title: 'Unlock Basirah', icon: Icons.lock_outline),
+        builder: (BuildContext context, GoRouterState state) => const LockScreen(),
       ),
       GoRoute(
         path: RouteNames.home,
@@ -168,18 +170,19 @@ GoRouter buildAppRouter({required String initialLocation}) {
       ),
       GoRoute(
         path: RouteNames.reports,
-        builder: (BuildContext context, GoRouterState state) =>
-            const ComingSoonScreen(title: 'Reports', icon: Icons.description_outlined),
+        builder: (BuildContext context, GoRouterState state) => const ReportsHomeScreen(),
       ),
       GoRoute(
         path: RouteNames.settings,
-        builder: (BuildContext context, GoRouterState state) =>
-            const ComingSoonScreen(title: 'Settings', icon: Icons.settings_outlined),
+        builder: (BuildContext context, GoRouterState state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.pinSetup,
+        builder: (BuildContext context, GoRouterState state) => const PinSetupScreen(),
       ),
       GoRoute(
         path: RouteNames.backup,
-        builder: (BuildContext context, GoRouterState state) =>
-            const ComingSoonScreen(title: 'Backup & Restore', icon: Icons.cloud_outlined),
+        builder: (BuildContext context, GoRouterState state) => const BackupHomeScreen(),
       ),
     ],
   );

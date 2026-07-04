@@ -41,6 +41,7 @@ abstract final class RouteNames {
   static const String metrics = '/metrics';
   static const String reports = '/reports';
   static const String settings = '/settings';
+  static const String pinSetup = '/settings/pin';
   static const String backup = '/backup';
 
   static String goalDetailPath(String goalId) => '/goals/$goalId';

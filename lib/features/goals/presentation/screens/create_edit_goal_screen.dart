@@ -8,12 +8,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:flutter_quill/flutter_quill.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
 import '../../../../core/widgets/confirmation_sheet.dart';
+import '../../../rich_notes/presentation/widgets/attachment_picker.dart';
 import '../../domain/entities/goal.dart';
 import '../controllers/goals_providers.dart';
 
@@ -31,9 +34,9 @@ class CreateEditGoalScreen extends ConsumerStatefulWidget {
 class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _whyController = TextEditingController();
-  final TextEditingController _fulfillmentController = TextEditingController();
+  late QuillController _descriptionController;
+  late QuillController _whyController;
+  late QuillController _fulfillmentController;
   final TextEditingController _minHoursController = TextEditingController();
 
   DateTime? _expectedStartAt;
@@ -44,6 +47,14 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
   Goal? _existingGoal;
   bool _initialized = false;
   bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _descriptionController = QuillController.basic();
+    _whyController = QuillController.basic();
+    _fulfillmentController = QuillController.basic();
+  }
 
   @override
   void dispose() {
@@ -58,17 +69,23 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
   void _populateFromGoal(Goal goal) {
     _existingGoal = goal;
     _titleController.text = goal.title;
-    _descriptionController.text = goal.description ?? '';
-    _whyController.text = goal.why ?? '';
-    _fulfillmentController.text = goal.fulfillmentPlan ?? '';
+    
+    // Dispose previous basic controllers before creating new ones from JSON
+    _descriptionController.dispose();
+    _descriptionController = BasirahRichTextEditor.createController(goal.description);
+    
+    _whyController.dispose();
+    _whyController = BasirahRichTextEditor.createController(goal.why);
+    
+    _fulfillmentController.dispose();
+    _fulfillmentController = BasirahRichTextEditor.createController(goal.fulfillmentPlan);
+    
     _minHoursController.text = goal.minimumHoursValue?.toString() ?? '';
     _expectedStartAt = goal.expectedStartAt;
     _expectedEndAt = goal.expectedEndAt;
     _minimumHoursPeriod = goal.minimumHoursPeriod;
     _progressStrategy = goal.progressStrategy;
   }
-
-  String? _textOrNull(String value) => value.trim().isEmpty ? null : value.trim();
 
   Future<void> _pickDate({required bool isStart}) async {
     final DateTime initial = (isStart ? _expectedStartAt : _expectedEndAt) ?? DateTime.now();
@@ -98,13 +115,16 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
     setState(() => _submitting = true);
 
     final double? minHours = double.tryParse(_minHoursController.text.trim());
+    final String? descriptionJson = BasirahRichTextEditor.encodeController(_descriptionController);
+    final String? whyJson = BasirahRichTextEditor.encodeController(_whyController);
+    final String? fulfillmentJson = BasirahRichTextEditor.encodeController(_fulfillmentController);
 
     if (widget.isEditing && _existingGoal != null) {
       final Goal updated = _existingGoal!.copyWith(
         title: _titleController.text,
-        description: _textOrNull(_descriptionController.text),
-        why: _textOrNull(_whyController.text),
-        fulfillmentPlan: _textOrNull(_fulfillmentController.text),
+        description: descriptionJson,
+        why: whyJson,
+        fulfillmentPlan: fulfillmentJson,
         expectedStartAt: _expectedStartAt,
         expectedEndAt: _expectedEndAt,
         minimumHoursValue: minHours,
@@ -116,9 +136,9 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
     } else {
       final Result<Goal> result = await ref.read(createGoalUseCaseProvider)(
         title: _titleController.text,
-        description: _textOrNull(_descriptionController.text),
-        why: _textOrNull(_whyController.text),
-        fulfillmentPlan: _textOrNull(_fulfillmentController.text),
+        description: descriptionJson,
+        why: whyJson,
+        fulfillmentPlan: fulfillmentJson,
         expectedStartAt: _expectedStartAt,
         expectedEndAt: _expectedEndAt,
         minimumHoursValue: minHours,
@@ -189,6 +209,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
           if (widget.isEditing)
             IconButton(
               icon: const Icon(Icons.delete_outline),
+              tooltip: 'Delete goal',
               onPressed: _confirmDelete,
             ),
         ],
@@ -205,22 +226,22 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
                   (value == null || value.trim().isEmpty) ? 'Title is required' : null,
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'What is this goal?',
               controller: _descriptionController,
-              maxLines: 3,
+              placeholder: 'Add description...',
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'Why this goal was set',
               controller: _whyController,
-              maxLines: 3,
+              placeholder: 'Why are you setting this goal?',
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(
+            BasirahRichTextEditor(
               label: 'How it will be fulfilled',
               controller: _fulfillmentController,
-              maxLines: 3,
+              placeholder: 'What is the action plan?',
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
@@ -297,6 +318,10 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
                 }
               },
             ),
+            if (widget.isEditing) ...<Widget>[
+              const SizedBox(height: AppSpacing.lg),
+              AttachmentPicker(ownerType: 'goal', ownerId: widget.goalId!),
+            ],
             const SizedBox(height: AppSpacing.xl),
             BasirahPrimaryButton(
               label: widget.isEditing ? 'Save changes' : 'Create goal',

@@ -11,6 +11,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_card.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../rich_notes/presentation/widgets/attachments_gallery.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../requirements/domain/entities/requirement.dart';
 import '../../../requirements/presentation/controllers/requirements_providers.dart';
@@ -35,6 +37,7 @@ class GoalDetailScreen extends ConsumerWidget {
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Edit goal',
             onPressed: () => context.push(RouteNames.editGoalPath(goalId)),
           ),
         ],
@@ -62,7 +65,7 @@ class GoalDetailScreen extends ConsumerWidget {
               ),
               if (goal.description != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.sm),
-                Text(goal.description!, style: AppTypography.bodyMedium),
+                BasirahRichTextDisplay(jsonString: goal.description),
               ],
               const SizedBox(height: AppSpacing.lg),
               _GoalProgressCard(goal: goal),
@@ -71,6 +74,8 @@ class GoalDetailScreen extends ConsumerWidget {
               if (goal.fulfillmentPlan != null)
                 _InfoSection(title: 'Fulfillment plan', body: goal.fulfillmentPlan!),
               const SizedBox(height: AppSpacing.md),
+              AttachmentsGallery(ownerType: 'goal', ownerId: goal.id),
+              const SizedBox(height: AppSpacing.lg),
               const Text('Requirements', style: AppTypography.titleLarge),
               const SizedBox(height: AppSpacing.sm),
               RequirementTreeView(goalId: goalId),
@@ -168,7 +173,7 @@ class _InfoSection extends StatelessWidget {
         children: <Widget>[
           Text(title, style: AppTypography.titleMedium),
           const SizedBox(height: 4),
-          Text(body, style: AppTypography.bodyMedium),
+          BasirahRichTextDisplay(jsonString: body),
         ],
       ),
     );

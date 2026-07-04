@@ -45,6 +45,7 @@ class ProcrastinationCatalogScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showEditor(context, ref),
+        tooltip: 'Add procrastination type',
         child: const Icon(Icons.add),
       ),
       body: Column(

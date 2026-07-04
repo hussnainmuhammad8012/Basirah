@@ -11,10 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
 import '../database/daos/app_settings_dao.dart';
+import '../database/daos/attachments_dao.dart';
+import '../database/daos/backup_history_dao.dart';
 import '../database/daos/days_dao.dart';
 import '../database/daos/goals_dao.dart';
-import '../database/daos/requirements_dao.dart';
 import '../database/daos/metrics_dao.dart';
+import '../database/daos/reports_dao.dart';
+import '../database/daos/requirements_dao.dart';
 import '../database/daos/urge_logs_dao.dart';
 import '../haptics/haptics_service.dart';
 import '../notifications/notification_service.dart';
@@ -71,3 +74,22 @@ final Provider<HapticsService> hapticsServiceProvider =
 
 final Provider<MetricsDao> metricsDaoProvider =
     Provider<MetricsDao>((Ref ref) => ref.watch(appDatabaseProvider).metricsDao);
+
+final Provider<ReportsDao> reportsDaoProvider =
+    Provider<ReportsDao>((Ref ref) => ref.watch(appDatabaseProvider).reportsDao);
+
+final Provider<BackupHistoryDao> backupHistoryDaoProvider = Provider<BackupHistoryDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).backupHistoryDao,
+);
+
+final Provider<AttachmentsDao> attachmentsDaoProvider = Provider<AttachmentsDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).attachmentsDao,
+);
+
+/// Watches a single `app_settings` key-value entry. Shared across features
+/// (Settings, Backup & Restore) instead of each defining its own copy,
+/// since it is just a thin wrapper over [AppSettingsDao.watchValue].
+final StreamProviderFamily<String?, String> appSettingValueProvider =
+    StreamProvider.family<String?, String>((Ref ref, String key) {
+  return ref.watch(appSettingsDaoProvider).watchValue(key);
+});

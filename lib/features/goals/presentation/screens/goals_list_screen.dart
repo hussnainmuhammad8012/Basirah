@@ -10,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/entrance_fade.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../domain/entities/goal.dart';
 import '../controllers/goals_providers.dart';
@@ -26,6 +27,7 @@ class GoalsListScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Goals')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push(RouteNames.createGoal),
+        tooltip: 'Add goal',
         child: const Icon(Icons.add),
       ),
       body: goalsAsync.when(
@@ -48,31 +50,34 @@ class GoalsListScreen extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (BuildContext context, int index) {
               final Goal goal = goals[index];
-              return BasirahCard(
-                onTap: () => context.push(RouteNames.goalDetailPath(goal.id)),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(goal.title, style: AppTypography.titleMedium),
-                          if (goal.description != null) ...<Widget>[
-                            const SizedBox(height: 4),
-                            Text(
-                              goal.description!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.subtitle,
-                            ),
+              return EntranceFade(
+                delay: Duration(milliseconds: 30 * index.clamp(0, 6)),
+                child: BasirahCard(
+                  onTap: () => context.push(RouteNames.goalDetailPath(goal.id)),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(goal.title, style: AppTypography.titleMedium),
+                            if (goal.description != null) ...<Widget>[
+                              const SizedBox(height: 4),
+                              Text(
+                                goal.description!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.subtitle,
+                              ),
+                            ],
+                            const SizedBox(height: AppSpacing.sm),
+                            GoalStatusBadge(status: goal.status),
                           ],
-                          const SizedBox(height: AppSpacing.sm),
-                          GoalStatusBadge(status: goal.status),
-                        ],
+                        ),
                       ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
                 ),
               );
             },

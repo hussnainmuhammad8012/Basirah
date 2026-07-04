@@ -15,6 +15,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../rich_notes/presentation/widgets/attachments_gallery.dart';
 import '../../../../core/widgets/cycle_status_badge.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../cycle_groups/domain/entities/cycle_group.dart';
@@ -99,38 +101,7 @@ class CravingCycleDetailScreen extends ConsumerWidget {
                   }
                   return Column(
                     children: events
-                        .map(
-                          (CravingEvent event) => Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                            child: BasirahCard(
-                            child: Row(
-                              children: <Widget>[
-                                CircleAvatar(
-                                  radius: 14,
-                                  backgroundColor: AppColors.background,
-                                  child: Text('${event.sequenceInCycle ?? '-'}'),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        event.occurredAt.toLocal().toString().split('.').first,
-                                        style: AppTypography.bodyMedium,
-                                      ),
-                                      Text(
-                                        'Intensity: ${event.intensityRating ?? '-'} \u2022 ${event.outcome.name}',
-                                        style: AppTypography.subtitle,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            ),
-                          ),
-                        )
+                        .map((CravingEvent event) => _CravingEventTile(event: event))
                         .toList(),
                   );
                 },
@@ -282,6 +253,149 @@ class _CycleGroupRow extends ConsumerWidget {
           const SizedBox(width: AppSpacing.xs),
           const Icon(Icons.edit_outlined, size: 14, color: AppColors.subtitle),
         ],
+      ),
+    );
+  }
+}
+
+class _CravingEventTile extends StatefulWidget {
+  const _CravingEventTile({required this.event});
+
+  final CravingEvent event;
+
+  @override
+  State<_CravingEventTile> createState() => _CravingEventTileState();
+}
+
+class _CravingEventTileState extends State<_CravingEventTile> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final CravingEvent event = widget.event;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: BasirahCard(
+        child: InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundColor: AppColors.background,
+                      child: Text('${event.sequenceInCycle ?? '-'}'),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            event.occurredAt.toLocal().toString().split('.').first,
+                            style: AppTypography.bodyMedium,
+                          ),
+                          Text(
+                            'Intensity: ${event.intensityRating ?? '-'} \u2022 ${event.outcome.name.toUpperCase()}',
+                            style: AppTypography.subtitle,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      _expanded ? Icons.expand_less : Icons.expand_more,
+                      color: AppColors.subtitle,
+                    ),
+                  ],
+                ),
+                if (_expanded) ...<Widget>[
+                  const Divider(height: AppSpacing.lg),
+                  if (event.locationText != null || event.environment != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Context/Environment: ${event.locationText ?? ""}',
+                      style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    if (event.environment != null) ...<Widget>[
+                      const SizedBox(height: 4),
+                      BasirahRichTextDisplay(jsonString: event.environment),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.trigger != null) ...<Widget>[
+                    Text('Trigger:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.trigger),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.whatHappened != null) ...<Widget>[
+                    Text('What happened:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.whatHappened),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.experience != null) ...<Widget>[
+                    Text('Experience:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.experience),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.whatHelped != null) ...<Widget>[
+                    Text('What helped:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.whatHelped),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (event.whatMadeWorse != null) ...<Widget>[
+                    Text('What made it worse:', style: AppTypography.bodyMedium.copyWith(decoration: TextDecoration.underline)),
+                    const SizedBox(height: 4),
+                    BasirahRichTextDisplay(jsonString: event.whatMadeWorse),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  AttachmentsGallery(ownerType: 'craving_event', ownerId: event.id),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: <Widget>[
+                      Chip(
+                        label: Text('Cause: ${event.causeType.name}'),
+                        backgroundColor: AppColors.background,
+                        side: BorderSide.none,
+                        labelStyle: AppTypography.subtitle,
+                        padding: EdgeInsets.zero,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      Chip(
+                        label: Text('Temp: ${event.temperatureType.name}'),
+                        backgroundColor: AppColors.background,
+                        side: BorderSide.none,
+                        labelStyle: AppTypography.subtitle,
+                        padding: EdgeInsets.zero,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      if (event.peopleAroundCount != null)
+                        Chip(
+                          label: Text('People around: ${event.peopleAroundCount}'),
+                          backgroundColor: AppColors.background,
+                          side: BorderSide.none,
+                          labelStyle: AppTypography.subtitle,
+                          padding: EdgeInsets.zero,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

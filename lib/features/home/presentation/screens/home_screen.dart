@@ -16,6 +16,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_card.dart';
+import '../../../../core/widgets/entrance_fade.dart';
 import '../../../day_planning/domain/entities/day_plan.dart';
 import '../../../day_planning/presentation/controllers/day_planning_providers.dart';
 
@@ -30,6 +31,7 @@ class HomeScreen extends ConsumerWidget {
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Settings',
             onPressed: () => context.push(RouteNames.settings),
           ),
         ],
@@ -37,49 +39,60 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: <Widget>[
-          _UrgeTimerButton(onTap: () => context.push(RouteNames.urgeTimer)),
+          EntranceFade(
+            child: _UrgeTimerButton(onTap: () => context.push(RouteNames.urgeTimer)),
+          ),
           const SizedBox(height: AppSpacing.lg),
           const Text('Today', style: AppTypography.titleLarge),
           const SizedBox(height: AppSpacing.sm),
-          const _TodayCard(),
+          const EntranceFade(
+            delay: Duration(milliseconds: 40),
+            child: _TodayCard(),
+          ),
           const SizedBox(height: AppSpacing.lg),
           const Text('Quick access', style: AppTypography.titleLarge),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              _QuickAction(
-                icon: Icons.flag_outlined,
-                label: 'Goals',
-                onTap: () => context.push(RouteNames.goals),
-              ),
-              _QuickAction(
-                icon: Icons.bolt_outlined,
-                label: 'Log craving',
-                onTap: () => context.push(RouteNames.cravingLogs),
-              ),
-              _QuickAction(
-                icon: Icons.hourglass_bottom_outlined,
-                label: 'Log procrastination',
-                onTap: () => context.push(RouteNames.procrastinationLogs),
-              ),
-              _QuickAction(
-                icon: Icons.insights_outlined,
-                label: 'Metrics',
-                onTap: () => context.push(RouteNames.metrics),
-              ),
-              _QuickAction(
-                icon: Icons.description_outlined,
-                label: 'Reports',
-                onTap: () => context.push(RouteNames.reports),
-              ),
-            ],
+          EntranceFade(
+            delay: const Duration(milliseconds: 80),
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                _QuickAction(
+                  icon: Icons.flag_outlined,
+                  label: 'Goals',
+                  onTap: () => context.push(RouteNames.goals),
+                ),
+                _QuickAction(
+                  icon: Icons.bolt_outlined,
+                  label: 'Log craving',
+                  onTap: () => context.push(RouteNames.cravingLogs),
+                ),
+                _QuickAction(
+                  icon: Icons.hourglass_bottom_outlined,
+                  label: 'Log procrastination',
+                  onTap: () => context.push(RouteNames.procrastinationLogs),
+                ),
+                _QuickAction(
+                  icon: Icons.insights_outlined,
+                  label: 'Metrics',
+                  onTap: () => context.push(RouteNames.metrics),
+                ),
+                _QuickAction(
+                  icon: Icons.description_outlined,
+                  label: 'Reports',
+                  onTap: () => context.push(RouteNames.reports),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           const Text('Gentle reminder', style: AppTypography.titleLarge),
           const SizedBox(height: AppSpacing.sm),
-          const _GentleReminderCard(),
+          const EntranceFade(
+            delay: Duration(milliseconds: 120),
+            child: _GentleReminderCard(),
+          ),
         ],
       ),
     );

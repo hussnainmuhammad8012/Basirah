@@ -16,7 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/constants/app_settings_keys.dart';
 import '../../../../core/errors/result.dart';
+import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -61,6 +63,31 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
   final Set<String> _selectedRequirementIds = <String>{};
   final Map<String, TextEditingController> _plannedMinutesControllers =
       <String, TextEditingController>{};
+  String _defaultPlannedMinutesText = '60';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadDefaults());
+  }
+
+  /// Pre-fills the day type and planned-minutes fields from Settings'
+  /// "Day planning" defaults (plan section 7.14), if the user has set any.
+  Future<void> _loadDefaults() async {
+    final dao = ref.read(appSettingsDaoProvider);
+    final String? dayTypeName = await dao.getValue(AppSettingsKeys.defaultDayType);
+    final String? minMinutesText = await dao.getValue(AppSettingsKeys.defaultMinimumWorkMinutes);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _dayType = DayType.values.firstWhere(
+        (DayType type) => type.name == dayTypeName,
+        orElse: () => DayType.singleGoal,
+      );
+      _defaultPlannedMinutesText = minMinutesText ?? '60';
+    });
+  }
 
   final List<_CommitmentInput> _commitments = List<_CommitmentInput>.generate(
     3,
@@ -91,7 +118,7 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
   TextEditingController _plannedController(String key) {
     return _plannedMinutesControllers.putIfAbsent(
       key,
-      () => TextEditingController(text: '60'),
+      () => TextEditingController(text: _defaultPlannedMinutesText),
     );
   }
 
@@ -183,7 +210,11 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _back),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: _back,
+        ),
         title: const Text('Start your day'),
       ),
       body: Column(

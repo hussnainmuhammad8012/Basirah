@@ -7,7 +7,6 @@ import 'package:drift/drift.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/tables/urge_tables.dart';
 import '../../../../core/domain/urge_enums.dart';
-import '../../../../core/utils/delta_text_codec.dart';
 import '../../domain/entities/craving_event.dart';
 
 abstract final class CravingEventMapper {
@@ -24,16 +23,16 @@ abstract final class CravingEventMapper {
       sequenceInCycle: row.sequenceInCycle,
       causeType: _parseCauseType(row.causeType),
       locationText: row.locationText,
-      environment: DeltaTextCodec.decodeToPlainText(row.environmentDeltaJson),
+      environment: row.environmentDeltaJson,
       peopleAroundCount: row.peopleAroundCount,
       temperatureType: _parseTemperatureType(row.temperatureType),
-      trigger: DeltaTextCodec.decodeToPlainText(row.triggerDeltaJson),
+      trigger: row.triggerDeltaJson,
       intensityRating: row.intensityRating,
       outcome: _parseOutcome(row.outcome),
-      whatHappened: DeltaTextCodec.decodeToPlainText(row.whatHappenedDeltaJson),
-      experience: DeltaTextCodec.decodeToPlainText(row.experienceDeltaJson),
-      whatHelped: DeltaTextCodec.decodeToPlainText(row.whatHelpedDeltaJson),
-      whatMadeWorse: DeltaTextCodec.decodeToPlainText(row.whatMadeWorseDeltaJson),
+      whatHappened: row.whatHappenedDeltaJson,
+      experience: row.experienceDeltaJson,
+      whatHelped: row.whatHelpedDeltaJson,
+      whatMadeWorse: row.whatMadeWorseDeltaJson,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     );
@@ -52,18 +51,16 @@ abstract final class CravingEventMapper {
       sequenceInCycle: Value<int?>(event.sequenceInCycle),
       causeType: Value<String>(_causeTypeToString(event.causeType)),
       locationText: Value<String?>(event.locationText),
-      environmentDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(event.environment)),
+      environmentDeltaJson: Value<String?>(event.environment),
       peopleAroundCount: Value<int?>(event.peopleAroundCount),
       temperatureType: Value<String>(_temperatureTypeToString(event.temperatureType)),
-      triggerDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(event.trigger)),
+      triggerDeltaJson: Value<String?>(event.trigger),
       intensityRating: Value<int?>(event.intensityRating),
       outcome: Value<String>(_outcomeToString(event.outcome)),
-      whatHappenedDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(event.whatHappened)),
-      experienceDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(event.experience)),
-      whatHelpedDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(event.whatHelped)),
-      whatMadeWorseDeltaJson:
-          Value<String?>(DeltaTextCodec.encodePlainText(event.whatMadeWorse)),
+      whatHappenedDeltaJson: Value<String?>(event.whatHappened),
+      experienceDeltaJson: Value<String?>(event.experience),
+      whatHelpedDeltaJson: Value<String?>(event.whatHelped),
+      whatMadeWorseDeltaJson: Value<String?>(event.whatMadeWorse),
       createdAt: Value<DateTime>(event.createdAt),
       updatedAt: Value<DateTime>(event.updatedAt),
     );
