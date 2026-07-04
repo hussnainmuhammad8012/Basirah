@@ -137,7 +137,7 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(GoalStatusValues.draft),
+    defaultValue: const Constant(GoalStatusValues.draft),
   );
   static const VerificationMeta _progressStrategyMeta = const VerificationMeta(
     'progressStrategy',
@@ -149,7 +149,7 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(ProgressStrategyValues.basedOnRequirements),
+    defaultValue: const Constant(ProgressStrategyValues.basedOnRequirements),
   );
   static const VerificationMeta _completedAtMeta = const VerificationMeta(
     'completedAt',
@@ -1424,7 +1424,7 @@ class $RequirementsTable extends Requirements
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(RequirementStatusValues.notStarted),
+    defaultValue: const Constant(RequirementStatusValues.notStarted),
   );
   static const VerificationMeta _overallExperienceDeltaJsonMeta =
       const VerificationMeta('overallExperienceDeltaJson');
@@ -2411,7 +2411,7 @@ class $DayPlansTable extends DayPlans
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(DayTypeValues.singleGoal),
+    defaultValue: const Constant(DayTypeValues.singleGoal),
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -2464,7 +2464,7 @@ class $DayPlansTable extends DayPlans
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(DayStatusValues.planned),
+    defaultValue: const Constant(DayStatusValues.planned),
   );
   static const VerificationMeta _summaryDeltaJsonMeta = const VerificationMeta(
     'summaryDeltaJson',
@@ -3309,7 +3309,7 @@ class $DayTargetsTable extends DayTargets
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(DayTargetStatusValues.pending),
+    defaultValue: const Constant(DayTargetStatusValues.pending),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -4079,7 +4079,7 @@ class $DayCommitmentsTable extends DayCommitments
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(CommitmentStatusValues.pending),
+    defaultValue: const Constant(CommitmentStatusValues.pending),
   );
   static const VerificationMeta _resultNoteDeltaJsonMeta =
       const VerificationMeta('resultNoteDeltaJson');
@@ -6663,7 +6663,7 @@ class $CycleGroupsTable extends CycleGroups
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(CycleGroupTypeValues.mixed),
+    defaultValue: const Constant(CycleGroupTypeValues.mixed),
   );
   static const VerificationMeta _colorValueMeta = const VerificationMeta(
     'colorValue',
@@ -7363,7 +7363,7 @@ class $CravingCyclesTable extends CravingCycles
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(CycleStatusValues.active),
+    defaultValue: const Constant(CycleStatusValues.active),
   );
   static const VerificationMeta _mainTriggerDeltaJsonMeta =
       const VerificationMeta('mainTriggerDeltaJson');
@@ -8356,7 +8356,7 @@ class $CravingEventsTable extends CravingEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(CauseTypeValues.unknown),
+    defaultValue: const Constant(CauseTypeValues.unknown),
   );
   static const VerificationMeta _locationTextMeta = const VerificationMeta(
     'locationText',
@@ -8401,7 +8401,7 @@ class $CravingEventsTable extends CravingEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(TemperatureTypeValues.unknown),
+    defaultValue: const Constant(TemperatureTypeValues.unknown),
   );
   static const VerificationMeta _triggerDeltaJsonMeta = const VerificationMeta(
     'triggerDeltaJson',
@@ -8435,7 +8435,7 @@ class $CravingEventsTable extends CravingEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(UrgeOutcomeValues.unknown),
+    defaultValue: const Constant(UrgeOutcomeValues.unknown),
   );
   static const VerificationMeta _whatHappenedDeltaJsonMeta =
       const VerificationMeta('whatHappenedDeltaJson');
@@ -10356,7 +10356,7 @@ class $ProcrastinationCyclesTable extends ProcrastinationCycles
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(CycleStatusValues.active),
+    defaultValue: const Constant(CycleStatusValues.active),
   );
   static const VerificationMeta _mainDelayedPartDeltaJsonMeta =
       const VerificationMeta('mainDelayedPartDeltaJson');
@@ -11535,7 +11535,7 @@ class $ProcrastinationEventsTable extends ProcrastinationEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(ProcrastinationOutcomeValues.unresolved),
+    defaultValue: const Constant(ProcrastinationOutcomeValues.unresolved),
   );
   static const VerificationMeta _noteDeltaJsonMeta = const VerificationMeta(
     'noteDeltaJson',
@@ -12807,7 +12807,7 @@ class $UrgeTimerSessionsTable extends UrgeTimerSessions
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(UrgeOutcomeValues.unknown),
+    defaultValue: const Constant(UrgeOutcomeValues.unknown),
   );
   static const VerificationMeta _selectedTypeMeta = const VerificationMeta(
     'selectedType',
@@ -12819,7 +12819,7 @@ class $UrgeTimerSessionsTable extends UrgeTimerSessions
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(TimerSelectedTypeValues.unspecified),
+    defaultValue: const Constant(TimerSelectedTypeValues.unspecified),
   );
   static const VerificationMeta _cravingCycleIdMeta = const VerificationMeta(
     'cravingCycleId',
@@ -14358,7 +14358,7 @@ class $ReportsTable extends Reports with TableInfo<$ReportsTable, ReportRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(ReportFormatValues.markdown),
+    defaultValue: const Constant(ReportFormatValues.markdown),
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -15024,7 +15024,7 @@ class $BackupHistoryTable extends BackupHistory
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(BackupStatusValues.success),
+    defaultValue: const Constant(BackupStatusValues.success),
   );
   static const VerificationMeta _errorMessageMeta = const VerificationMeta(
     'errorMessage',
@@ -15731,6 +15731,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
+  late final DaysDao daysDao = DaysDao(this as AppDatabase);
+  late final UrgeLogsDao urgeLogsDao = UrgeLogsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

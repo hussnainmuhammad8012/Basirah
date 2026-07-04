@@ -9,6 +9,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/app_settings_keys.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/providers/core_providers.dart';
 
 class OnboardingData {
@@ -44,12 +46,6 @@ class OnboardingController extends StateNotifier<OnboardingData> {
 
   final Ref _ref;
 
-  static const String onboardingCompletedKey = 'basirah_onboarding_completed';
-  static const String hapticsEnabledKey = 'basirah_haptics_enabled';
-  static const String backupReminderEnabledKey = 'basirah_backup_reminder_enabled';
-  static const String endOfDayHourKey = 'basirah_end_of_day_hour';
-  static const String endOfDayMinuteKey = 'basirah_end_of_day_minute';
-
   void setAppLockEnabled(bool value) => state = state.copyWith(appLockEnabled: value);
 
   void setHapticsEnabled(bool value) => state = state.copyWith(hapticsEnabled: value);
@@ -63,15 +59,31 @@ class OnboardingController extends StateNotifier<OnboardingData> {
     final appSettingsDao = _ref.read(appSettingsDaoProvider);
     final appLockService = _ref.read(appLockServiceProvider);
 
-    await appSettingsDao.setValue(onboardingCompletedKey, 'true');
-    await appSettingsDao.setValue(hapticsEnabledKey, state.hapticsEnabled.toString());
+    await appSettingsDao.setValue(AppSettingsKeys.onboardingCompleted, 'true');
+    await appSettingsDao.setValue(AppSettingsKeys.hapticsEnabled, state.hapticsEnabled.toString());
     await appSettingsDao.setValue(
-      backupReminderEnabledKey,
+      AppSettingsKeys.backupReminderEnabled,
       state.backupReminderEnabled.toString(),
     );
-    await appSettingsDao.setValue(endOfDayHourKey, state.endOfDayTime.hour.toString());
-    await appSettingsDao.setValue(endOfDayMinuteKey, state.endOfDayTime.minute.toString());
+    await appSettingsDao.setValue(
+      AppSettingsKeys.endOfDayHour,
+      state.endOfDayTime.hour.toString(),
+    );
+    await appSettingsDao.setValue(
+      AppSettingsKeys.endOfDayMinute,
+      state.endOfDayTime.minute.toString(),
+    );
     await appLockService.setAppLockEnabled(state.appLockEnabled);
+
+    // The end-of-day reminder is independent of the backup-reminder
+    // preference (plan section 7.14 lists them as separate settings
+    // groups). Scheduling is best-effort and must never block onboarding.
+    final NotificationService notificationService = _ref.read(notificationServiceProvider);
+    await notificationService.requestPermission();
+    await notificationService.scheduleEndOfDayReminder(
+      hour: state.endOfDayTime.hour,
+      minute: state.endOfDayTime.minute,
+    );
   }
 }
 

@@ -11,6 +11,8 @@ import 'package:basirah/core/providers/core_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/drift_test_utils.dart';
+
 void main() {
   testWidgets('app starts and home shows the 90-second timer button', (WidgetTester tester) async {
     final AppDatabase database = AppDatabase(openTestConnection());
@@ -26,5 +28,7 @@ void main() {
 
     expect(find.text('Start 90-second timer'), findsOneWidget);
     expect(find.text('Basirah'), findsOneWidget);
+
+    await flushPendingDriftTimers(tester);
   });
 }

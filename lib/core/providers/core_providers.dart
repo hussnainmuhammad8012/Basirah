@@ -11,8 +11,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
 import '../database/daos/app_settings_dao.dart';
+import '../database/daos/days_dao.dart';
 import '../database/daos/goals_dao.dart';
 import '../database/daos/requirements_dao.dart';
+import '../database/daos/urge_logs_dao.dart';
+import '../haptics/haptics_service.dart';
+import '../notifications/notification_service.dart';
 import '../security/app_lock_service.dart';
 import '../security/encryption_key_service.dart';
 import '../security/privacy_screen_service.dart';
@@ -51,3 +55,15 @@ final Provider<RequirementsDao> requirementsDaoProvider = Provider<RequirementsD
 final Provider<AppSettingsDao> appSettingsDaoProvider = Provider<AppSettingsDao>(
   (Ref ref) => ref.watch(appDatabaseProvider).appSettingsDao,
 );
+
+final Provider<DaysDao> daysDaoProvider =
+    Provider<DaysDao>((Ref ref) => ref.watch(appDatabaseProvider).daysDao);
+
+final Provider<NotificationService> notificationServiceProvider =
+    Provider<NotificationService>((Ref ref) => NotificationService());
+
+final Provider<UrgeLogsDao> urgeLogsDaoProvider =
+    Provider<UrgeLogsDao>((Ref ref) => ref.watch(appDatabaseProvider).urgeLogsDao);
+
+final Provider<HapticsService> hapticsServiceProvider =
+    Provider<HapticsService>((Ref ref) => HapticsService());
