@@ -1,12 +1,15 @@
 /// Use case: compute a transparent, rule-based progress percentage and a
 /// simple completion-likelihood label for a goal (plan section 7.4).
 ///
-/// This is an intentionally simple first implementation using only
-/// requirement completion ratio and schedule position. It should be
-/// extended in Phase 6 (Metrics and Pattern Detection) with worked hours,
-/// craving/procrastination impact, and consistency trend once those
-/// modules exist. The result is always presented as an estimate, not a
-/// certainty (plan section 7.4, "Completion likelihood").
+/// The base estimate uses requirement completion ratio and schedule
+/// position. Phase 6 (Metrics and Pattern Detection) extended it with
+/// three optional signals from plan section 7.4's "Completion likelihood"
+/// factor list: worked hours vs. planned hours, failed/grey craving
+/// impact, and recent procrastination volume. All three are optional and
+/// default to "no data", so existing callers that only pass `goal` and
+/// `requirements` keep the exact same behavior as before this extension.
+/// The result is always presented as an estimate, not a certainty (plan
+/// section 7.4).
 library;
 
 import '../../../requirements/domain/entities/requirement.dart';
@@ -20,6 +23,8 @@ class GoalProgressSnapshot {
     required this.completedRequirements,
     required this.totalRequirements,
     required this.likelihood,
+    this.workedMinutesRatio,
+    this.failedCravingRatio,
   });
 
   /// 0-100.
@@ -27,6 +32,15 @@ class GoalProgressSnapshot {
   final int completedRequirements;
   final int totalRequirements;
   final GoalLikelihoodLabel likelihood;
+
+  /// Actual worked minutes / planned minutes, when both are known and
+  /// planned minutes is greater than zero. Null if there is not enough
+  /// data to compute it.
+  final double? workedMinutesRatio;
+
+  /// Failed-or-grey craving events / total craving events linked to this
+  /// goal, when at least one craving event exists. Null otherwise.
+  final double? failedCravingRatio;
 }
 
 class CalculateGoalProgressUseCase {
@@ -35,13 +49,26 @@ class CalculateGoalProgressUseCase {
   GoalProgressSnapshot call({
     required Goal goal,
     required List<Requirement> requirements,
+    int? plannedMinutes,
+    int? actualMinutes,
+    int failedOrGreyCravingCount = 0,
+    int totalCravingCount = 0,
+    int recentProcrastinationEventCount = 0,
   }) {
+    final double? workedMinutesRatio = (plannedMinutes == null || plannedMinutes <= 0)
+        ? null
+        : (actualMinutes ?? 0) / plannedMinutes;
+    final double? failedCravingRatio =
+        totalCravingCount <= 0 ? null : failedOrGreyCravingCount / totalCravingCount;
+
     if (requirements.isEmpty) {
-      return const GoalProgressSnapshot(
+      return GoalProgressSnapshot(
         completionPercent: 0,
         completedRequirements: 0,
         totalRequirements: 0,
         likelihood: GoalLikelihoodLabel.notEnoughData,
+        workedMinutesRatio: workedMinutesRatio,
+        failedCravingRatio: failedCravingRatio,
       );
     }
 
@@ -56,6 +83,10 @@ class CalculateGoalProgressUseCase {
     final GoalLikelihoodLabel likelihood = _estimateLikelihood(
       goal: goal,
       completionPercent: percent,
+      workedMinutesRatio: workedMinutesRatio,
+      failedCravingRatio: failedCravingRatio,
+      totalCravingCount: totalCravingCount,
+      recentProcrastinationEventCount: recentProcrastinationEventCount,
     );
 
     return GoalProgressSnapshot(
@@ -63,16 +94,60 @@ class CalculateGoalProgressUseCase {
       completedRequirements: completed,
       totalRequirements: requirements.length,
       likelihood: likelihood,
+      workedMinutesRatio: workedMinutesRatio,
+      failedCravingRatio: failedCravingRatio,
     );
   }
 
   GoalLikelihoodLabel _estimateLikelihood({
     required Goal goal,
     required double completionPercent,
+    double? workedMinutesRatio,
+    double? failedCravingRatio,
+    int totalCravingCount = 0,
+    int recentProcrastinationEventCount = 0,
   }) {
     if (goal.status == GoalStatus.completed) {
       return GoalLikelihoodLabel.onTrack;
     }
+
+    final GoalLikelihoodLabel base = _estimateBaseLikelihood(
+      goal: goal,
+      completionPercent: completionPercent,
+    );
+
+    // Optional signals only ever make the estimate more cautious, never
+    // more optimistic than the schedule-based estimate — they represent
+    // additional risk the schedule alone cannot see.
+    final bool hasRiskSignal =
+        (workedMinutesRatio != null && workedMinutesRatio < 0.5) ||
+            (totalCravingCount >= 3 && failedCravingRatio != null && failedCravingRatio > 0.5) ||
+            recentProcrastinationEventCount >= 5;
+
+    if (!hasRiskSignal) {
+      return base;
+    }
+    return _downgrade(base);
+  }
+
+  GoalLikelihoodLabel _downgrade(GoalLikelihoodLabel label) {
+    switch (label) {
+      case GoalLikelihoodLabel.onTrack:
+        return GoalLikelihoodLabel.slightlyAtRisk;
+      case GoalLikelihoodLabel.slightlyAtRisk:
+        return GoalLikelihoodLabel.highRisk;
+      case GoalLikelihoodLabel.highRisk:
+        return GoalLikelihoodLabel.needsReplanning;
+      case GoalLikelihoodLabel.needsReplanning:
+      case GoalLikelihoodLabel.notEnoughData:
+        return label;
+    }
+  }
+
+  GoalLikelihoodLabel _estimateBaseLikelihood({
+    required Goal goal,
+    required double completionPercent,
+  }) {
     if (goal.expectedEndAt == null) {
       return completionPercent >= 50
           ? GoalLikelihoodLabel.onTrack

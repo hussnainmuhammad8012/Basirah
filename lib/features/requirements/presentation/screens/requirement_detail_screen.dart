@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../domain/entities/requirement.dart';
+import '../../domain/usecases/calculate_requirement_resistance_usecase.dart';
 import '../controllers/requirements_providers.dart';
 import '../widgets/requirement_status_badge.dart';
 import '../widgets/requirement_tree_view.dart';
@@ -90,6 +93,8 @@ class RequirementDetailScreen extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
+              _ResistanceCard(requirementId: requirementId),
+              const SizedBox(height: AppSpacing.lg),
               const Text('Sub-requirements', style: AppTypography.titleLarge),
               const SizedBox(height: AppSpacing.sm),
               _ChildRequirements(parentRequirementId: requirementId),
@@ -98,6 +103,72 @@ class RequirementDetailScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+class _ResistanceCard extends ConsumerWidget {
+  const _ResistanceCard({required this.requirementId});
+
+  final String requirementId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<RequirementResistanceSnapshot> snapshotAsync =
+        ref.watch(requirementResistanceProvider(requirementId));
+
+    return snapshotAsync.when(
+      loading: () => const BasirahCard(child: Text('Loading resistance score...')),
+      error: (Object error, StackTrace stackTrace) => const SizedBox.shrink(),
+      data: (RequirementResistanceSnapshot snapshot) {
+        return BasirahCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  const Text('Resistance', style: AppTypography.titleMedium),
+                  const Spacer(),
+                  Text(
+                    '${snapshot.score}/100',
+                    style: AppTypography.titleMedium.copyWith(color: _levelColor(snapshot.level)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                child: LinearProgressIndicator(
+                  value: (snapshot.score / 100).clamp(0, 1),
+                  minHeight: 8,
+                  backgroundColor: AppColors.border,
+                  color: _levelColor(snapshot.level),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(_levelLabel(snapshot.level), style: AppTypography.subtitle),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Color _levelColor(ResistanceLevel level) {
+    return switch (level) {
+      ResistanceLevel.low => AppColors.success,
+      ResistanceLevel.moderate => AppColors.accent,
+      ResistanceLevel.high => AppColors.warning,
+      ResistanceLevel.veryHigh => AppColors.danger,
+    };
+  }
+
+  String _levelLabel(ResistanceLevel level) {
+    return switch (level) {
+      ResistanceLevel.low => 'Low resistance so far',
+      ResistanceLevel.moderate => 'Moderate resistance',
+      ResistanceLevel.high => 'High resistance — this one keeps pulling back',
+      ResistanceLevel.veryHigh => 'Very high resistance — worth a closer look',
+    };
   }
 }
 

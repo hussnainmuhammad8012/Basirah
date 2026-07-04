@@ -19,6 +19,13 @@ class RequirementsRepositoryImpl implements RequirementsRepository {
   }
 
   @override
+  Stream<List<Requirement>> watchAllRequirements() {
+    return _dao.watchAllRequirements().map(
+          (rows) => rows.map(RequirementMapper.fromRow).toList(growable: false),
+        );
+  }
+
+  @override
   Stream<List<Requirement>> watchChildRequirements(String parentRequirementId) {
     return _dao.watchChildRequirements(parentRequirementId).map(
           (rows) => rows.map(RequirementMapper.fromRow).toList(growable: false),

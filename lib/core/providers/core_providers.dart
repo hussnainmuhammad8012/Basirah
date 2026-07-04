@@ -14,6 +14,7 @@ import '../database/daos/app_settings_dao.dart';
 import '../database/daos/days_dao.dart';
 import '../database/daos/goals_dao.dart';
 import '../database/daos/requirements_dao.dart';
+import '../database/daos/metrics_dao.dart';
 import '../database/daos/urge_logs_dao.dart';
 import '../haptics/haptics_service.dart';
 import '../notifications/notification_service.dart';
@@ -67,3 +68,6 @@ final Provider<UrgeLogsDao> urgeLogsDaoProvider =
 
 final Provider<HapticsService> hapticsServiceProvider =
     Provider<HapticsService>((Ref ref) => HapticsService());
+
+final Provider<MetricsDao> metricsDaoProvider =
+    Provider<MetricsDao>((Ref ref) => ref.watch(appDatabaseProvider).metricsDao);

@@ -28,6 +28,13 @@ class RequirementsDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  /// Watches every non-deleted requirement across all goals, used by the
+  /// metrics dashboard's "Requirement resistance" ranking (plan section
+  /// 7.11, "Dashboard sections").
+  Stream<List<RequirementRow>> watchAllRequirements() {
+    return (select(requirements)..where((Requirements r) => r.deletedAt.isNull())).watch();
+  }
+
   Stream<List<RequirementRow>> watchChildRequirements(String parentRequirementId) {
     return (select(requirements)
           ..where((Requirements r) =>

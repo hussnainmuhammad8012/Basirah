@@ -21,6 +21,7 @@ import '../../features/goals/presentation/screens/create_edit_goal_screen.dart';
 import '../../features/goals/presentation/screens/goal_detail_screen.dart';
 import '../../features/goals/presentation/screens/goals_list_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/metrics/presentation/screens/metrics_dashboard_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/log_procrastination_event_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/procrastination_catalog_screen.dart';
@@ -163,8 +164,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
       ),
       GoRoute(
         path: RouteNames.metrics,
-        builder: (BuildContext context, GoRouterState state) =>
-            const ComingSoonScreen(title: 'Metrics & Insights', icon: Icons.insights_outlined),
+        builder: (BuildContext context, GoRouterState state) => const MetricsDashboardScreen(),
       ),
       GoRoute(
         path: RouteNames.reports,
