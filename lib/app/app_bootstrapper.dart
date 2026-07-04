@@ -16,7 +16,6 @@ import '../core/database/app_database.dart';
 import '../core/database/database_connection.dart';
 import '../core/notifications/notification_service.dart';
 import '../core/providers/core_providers.dart';
-import '../core/security/app_lock_service.dart';
 import '../core/security/encryption_key_service.dart';
 import '../core/security/privacy_screen_service.dart';
 import '../core/security/secure_storage_service.dart';
@@ -52,20 +51,13 @@ class _AppBootstrapperState extends State<AppBootstrapper> {
     final String? onboardingCompleted =
         await database.appSettingsDao.getValue(AppSettingsKeys.onboardingCompleted);
 
-    String initialLocation;
-    if (onboardingCompleted != 'true') {
-      initialLocation = RouteNames.onboarding;
-    } else {
-      final AppLockService appLockService = AppLockService(secureStorage);
-      final bool lockEnabled = await appLockService.isAppLockEnabled();
-      initialLocation = lockEnabled ? RouteNames.lock : RouteNames.home;
-
+    if (onboardingCompleted == 'true') {
       await _rearmEndOfDayReminder(database);
       await _rearmBackupReminder(database);
       await _applyPrivacyScreenPreference(database);
     }
 
-    return _BootstrapResult(database: database, initialLocation: initialLocation);
+    return _BootstrapResult(database: database, initialLocation: RouteNames.splash);
   }
 
   @override

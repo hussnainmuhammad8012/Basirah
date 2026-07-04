@@ -6,6 +6,7 @@
 library;
 
 abstract final class RouteNames {
+  static const String splash = '/';
   static const String onboarding = '/onboarding';
   static const String lock = '/lock';
   static const String home = '/home';

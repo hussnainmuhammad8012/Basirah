@@ -114,13 +114,15 @@ class _PageDots extends StatelessWidget {
 
 class _StepScaffold extends StatelessWidget {
   const _StepScaffold({
-    required this.icon,
+    this.icon,
+    this.image,
     required this.title,
     required this.body,
     this.child,
   });
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? image;
   final String title;
   final String body;
   final Widget? child;
@@ -133,7 +135,8 @@ class _StepScaffold extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(icon, size: 40, color: AppColors.primary),
+          ?image,
+          if (icon != null && image == null) Icon(icon!, size: 40, color: AppColors.primary),
           const SizedBox(height: AppSpacing.lg),
           Text(title, style: AppTypography.headlineMedium),
           const SizedBox(height: AppSpacing.sm),
@@ -153,8 +156,12 @@ class _WelcomeStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _StepScaffold(
-      icon: Icons.visibility_outlined,
+    return _StepScaffold(
+      image: Image.asset(
+        'assets/images/logo.png',
+        width: 120,
+        height: 120,
+      ),
       title: 'Welcome to Basirah',
       body: 'A quiet, private space to observe your patterns and rewire your habits over time.',
     );

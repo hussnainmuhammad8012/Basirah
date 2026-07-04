@@ -125,7 +125,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    const Icon(Icons.lock_outline, size: 48, color: AppColors.primary),
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 96,
+                      height: 96,
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     const Text(
                       'Basirah is locked',

@@ -22,6 +22,7 @@ import '../../features/goals/presentation/screens/goals_list_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/metrics/presentation/screens/metrics_dashboard_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/log_procrastination_event_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/procrastination_catalog_screen.dart';
 import '../../features/procrastination_logs/presentation/screens/procrastination_cycle_detail_screen.dart';
@@ -40,6 +41,10 @@ GoRouter buildAppRouter({required String initialLocation}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: <RouteBase>[
+      GoRoute(
+        path: RouteNames.splash,
+        builder: (BuildContext context, GoRouterState state) => const SplashScreen(),
+      ),
       GoRoute(
         path: RouteNames.onboarding,
         builder: (BuildContext context, GoRouterState state) => const OnboardingScreen(),
