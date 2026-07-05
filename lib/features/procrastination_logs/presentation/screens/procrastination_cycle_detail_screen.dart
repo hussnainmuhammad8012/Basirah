@@ -3,6 +3,7 @@ library;
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,7 @@ import '../../../../core/domain/urge_enums.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
@@ -61,8 +63,8 @@ class ProcrastinationCycleDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Started ${cycle.startedAt.toLocal().toString().split('.').first}'
-                '${cycle.endedAt == null ? '' : ' \u2022 Ended ${cycle.endedAt!.toLocal().toString().split('.').first}'}',
+                'Started ${DateTimeUtils.formatDateTime(cycle.startedAt)}'
+                '${cycle.endedAt == null ? '' : ' \u2022 Ended ${DateTimeUtils.formatDateTime(cycle.endedAt!)}'}',
                 style: AppTypography.subtitle,
               ),
               if (cycle.mainDelayedPart != null) ...<Widget>[
@@ -125,8 +127,8 @@ class ProcrastinationCycleDetailScreen extends ConsumerWidget {
     ProcrastinationCycle cycle,
   ) async {
     CycleStatus status = CycleStatus.resolved;
-    final TextEditingController whatBrokeController = TextEditingController();
-    final TextEditingController reflectionController = TextEditingController();
+    final QuillController whatBrokeController = QuillController.basic();
+    final QuillController reflectionController = QuillController.basic();
 
     await showModalBottomSheet<void>(
       context: context,
@@ -140,56 +142,58 @@ class ProcrastinationCycleDetailScreen extends ConsumerWidget {
               top: AppSpacing.lg,
               bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                const Text('Resolve cycle', style: AppTypography.titleLarge),
-                const SizedBox(height: AppSpacing.md),
-                DropdownButtonFormField<CycleStatus>(
-                  initialValue: status,
-                  decoration: const InputDecoration(labelText: 'Status'),
-                  items: const <DropdownMenuItem<CycleStatus>>[
-                    DropdownMenuItem<CycleStatus>(value: CycleStatus.resolved, child: Text('Resolved')),
-                    DropdownMenuItem<CycleStatus>(
-                        value: CycleStatus.abandoned, child: Text('Abandoned')),
-                    DropdownMenuItem<CycleStatus>(
-                        value: CycleStatus.unresolved, child: Text('Unresolved')),
-                  ],
-                  onChanged: (CycleStatus? value) => setModalState(() => status = value ?? status),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                BasirahTextField(
-                  label: 'What finally broke the cycle',
-                  controller: whatBrokeController,
-                  maxLines: 2,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                BasirahTextField(
-                  label: 'Reflection',
-                  controller: reflectionController,
-                  maxLines: 3,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                ElevatedButton(
-                  onPressed: () async {
-                    await ref.read(resolveProcrastinationCycleUseCaseProvider)(
-                      cycle,
-                      status: status,
-                      whatBrokeCycle: whatBrokeController.text.trim().isEmpty
-                          ? null
-                          : whatBrokeController.text.trim(),
-                      reflection: reflectionController.text.trim().isEmpty
-                          ? null
-                          : reflectionController.text.trim(),
-                    );
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                    }
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const Text('Resolve cycle', style: AppTypography.titleLarge),
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<CycleStatus>(
+                    initialValue: status,
+                    decoration: const InputDecoration(labelText: 'Status'),
+                    items: const <DropdownMenuItem<CycleStatus>>[
+                      DropdownMenuItem<CycleStatus>(value: CycleStatus.resolved, child: Text('Resolved')),
+                      DropdownMenuItem<CycleStatus>(
+                          value: CycleStatus.abandoned, child: Text('Abandoned')),
+                      DropdownMenuItem<CycleStatus>(
+                          value: CycleStatus.unresolved, child: Text('Unresolved')),
+                    ],
+                    onChanged: (CycleStatus? value) => setModalState(() => status = value ?? status),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BasirahRichTextEditor(
+                    label: 'What finally broke the cycle',
+                    controller: whatBrokeController,
+                    placeholder: 'What helped end this procrastination cycle...',
+                    maxHeight: 120,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BasirahRichTextEditor(
+                    label: 'Reflection',
+                    controller: reflectionController,
+                    placeholder: 'What did you learn from this cycle...',
+                    maxHeight: 150,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  ElevatedButton(
+                    onPressed: () async {
+                      final String? whatBrokeJson = BasirahRichTextEditor.encodeController(whatBrokeController);
+                      final String? reflectionJson = BasirahRichTextEditor.encodeController(reflectionController);
+                      await ref.read(resolveProcrastinationCycleUseCaseProvider)(
+                        cycle,
+                        status: status,
+                        whatBrokeCycle: whatBrokeJson,
+                        reflection: reflectionJson,
+                      );
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+                    child: const Text('Save'),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -311,7 +315,7 @@ class _ProcrastinationEventTileState extends State<_ProcrastinationEventTile> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            event.startedAt.toLocal().toString().split('.').first,
+                            DateTimeUtils.formatDateTime(event.startedAt),
                             style: AppTypography.bodyMedium,
                           ),
                           Text(

@@ -15,6 +15,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
 import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/widgets/confirmation_sheet.dart';
 import '../../../rich_notes/presentation/widgets/attachment_picker.dart';
 import '../../domain/entities/goal.dart';
@@ -43,6 +44,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
   DateTime? _expectedEndAt;
   MinimumHoursPeriod? _minimumHoursPeriod;
   GoalProgressStrategy _progressStrategy = GoalProgressStrategy.basedOnRequirements;
+  GoalStatus _status = GoalStatus.active;
 
   Goal? _existingGoal;
   bool _initialized = false;
@@ -85,6 +87,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
     _expectedEndAt = goal.expectedEndAt;
     _minimumHoursPeriod = goal.minimumHoursPeriod;
     _progressStrategy = goal.progressStrategy;
+    _status = goal.status;
   }
 
   Future<void> _pickDate({required bool isStart}) async {
@@ -130,6 +133,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
         minimumHoursValue: minHours,
         minimumHoursPeriod: _minimumHoursPeriod,
         progressStrategy: _progressStrategy,
+        status: _status,
       );
       final Result<Goal> result = await ref.read(updateGoalUseCaseProvider)(updated);
       _handleResult(result);
@@ -144,6 +148,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
         minimumHoursValue: minHours,
         minimumHoursPeriod: _minimumHoursPeriod,
         progressStrategy: _progressStrategy,
+        status: _status,
       );
       _handleResult(result, isCreate: true);
     }
@@ -251,7 +256,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
                     icon: const Icon(Icons.calendar_today_outlined, size: 16),
                     label: Text(_expectedStartAt == null
                         ? 'Start date'
-                        : _expectedStartAt!.toLocal().toString().split(' ').first),
+                        : DateTimeUtils.formatDate(_expectedStartAt!)),
                     onPressed: () => _pickDate(isStart: true),
                   ),
                 ),
@@ -261,7 +266,7 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
                     icon: const Icon(Icons.event_outlined, size: 16),
                     label: Text(_expectedEndAt == null
                         ? 'End date'
-                        : _expectedEndAt!.toLocal().toString().split(' ').first),
+                        : DateTimeUtils.formatDate(_expectedEndAt!)),
                     onPressed: () => _pickDate(isStart: false),
                   ),
                 ),
@@ -315,6 +320,29 @@ class _CreateEditGoalScreenState extends ConsumerState<CreateEditGoalScreen> {
               onChanged: (GoalProgressStrategy? value) {
                 if (value != null) {
                   setState(() => _progressStrategy = value);
+                }
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+            DropdownButtonFormField<GoalStatus>(
+              value: _status,
+              decoration: const InputDecoration(labelText: 'Status'),
+              items: GoalStatus.values
+                  .map((GoalStatus s) => DropdownMenuItem<GoalStatus>(
+                        value: s,
+                        child: Text(switch (s) {
+                          GoalStatus.draft => 'Draft',
+                          GoalStatus.active => 'Active',
+                          GoalStatus.paused => 'Paused',
+                          GoalStatus.completed => 'Completed',
+                          GoalStatus.failed => 'Failed',
+                          GoalStatus.abandoned => 'Abandoned',
+                        }),
+                      ))
+                  .toList(),
+              onChanged: (GoalStatus? value) {
+                if (value != null) {
+                  setState(() => _status = value);
                 }
               },
             ),

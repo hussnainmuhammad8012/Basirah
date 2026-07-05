@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/cycle_status_badge.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -56,7 +57,7 @@ class CravingCyclesScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Started ${cycle.startedAt.toLocal().toString().split('.').first}',
+                            'Started ${DateTimeUtils.formatDateTime(cycle.startedAt)}',
                             style: AppTypography.subtitle,
                           ),
                           const SizedBox(height: AppSpacing.sm),

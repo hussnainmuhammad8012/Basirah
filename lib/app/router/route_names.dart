@@ -41,6 +41,10 @@ abstract final class RouteNames {
 
   static const String metrics = '/metrics';
   static const String reports = '/reports';
+  static const String dayToDayTasks = '/settings/day-to-day-tasks';
+  static const String createDayToDayTask = '/settings/day-to-day-tasks/new';
+  static const String editDayToDayTask = '/settings/day-to-day-tasks/:taskId/edit';
+
   static const String settings = '/settings';
   static const String pinSetup = '/settings/pin';
   static const String backup = '/backup';
@@ -57,6 +61,7 @@ abstract final class RouteNames {
 
   static String dayDetailPath(String dayId) => '/day/$dayId';
   static String dayEndOfDayReviewPath(String dayId) => '/day/$dayId/end-of-day';
+  static String editDayToDayTaskPath(String taskId) => '/settings/day-to-day-tasks/$taskId/edit';
 
   static String cravingCycleDetailPath(String cycleId) => '/logs/cravings/cycles/$cycleId';
 

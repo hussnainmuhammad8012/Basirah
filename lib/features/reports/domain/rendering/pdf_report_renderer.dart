@@ -14,6 +14,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../../core/utils/date_time_utils.dart';
 import '../entities/report_document.dart';
 
 class PdfReportRenderer {
@@ -88,8 +89,6 @@ class PdfReportRenderer {
   }
 
   String _formatDateTime(DateTime dateTime) {
-    final DateTime local = dateTime.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${local.year}-${two(local.month)}-${two(local.day)} ${two(local.hour)}:${two(local.minute)}';
+    return DateTimeUtils.formatDateTime(dateTime);
   }
 }

@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
 import '../../../../core/widgets/basirah_rich_text_editor.dart';
+import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/widgets/confirmation_sheet.dart';
 import '../../../rich_notes/presentation/widgets/attachment_picker.dart';
 import '../../domain/entities/requirement.dart';
@@ -245,7 +246,7 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
                     icon: const Icon(Icons.calendar_today_outlined, size: 16),
                     label: Text(_expectedStartAt == null
                         ? 'Start date'
-                        : _expectedStartAt!.toLocal().toString().split(' ').first),
+                        : DateTimeUtils.formatDate(_expectedStartAt!)),
                     onPressed: () => _pickDate(isStart: true),
                   ),
                 ),
@@ -255,7 +256,7 @@ class _CreateEditRequirementScreenState extends ConsumerState<CreateEditRequirem
                     icon: const Icon(Icons.event_outlined, size: 16),
                     label: Text(_expectedEndAt == null
                         ? 'Due date'
-                        : _expectedEndAt!.toLocal().toString().split(' ').first),
+                        : DateTimeUtils.formatDate(_expectedEndAt!)),
                     onPressed: () => _pickDate(isStart: false),
                   ),
                 ),

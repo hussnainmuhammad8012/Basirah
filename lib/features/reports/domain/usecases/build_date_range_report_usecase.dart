@@ -5,13 +5,16 @@
 library;
 
 import '../../../../core/database/daos/metrics_dao.dart';
+import '../../../../core/utils/delta_text_codec.dart';
 import '../../../craving_logs/domain/entities/craving_event.dart';
 import '../../../day_planning/domain/entities/day_commitment.dart';
 import '../../../day_planning/domain/entities/day_plan.dart';
 import '../../../day_planning/domain/entities/day_target.dart';
+import 'report_details_helper.dart';
 import '../../../metrics/domain/usecases/analyze_craving_cycle_patterns_usecase.dart';
 import '../../../metrics/domain/usecases/analyze_procrastination_cycle_patterns_usecase.dart';
 import '../../../procrastination_logs/domain/entities/procrastination_event.dart';
+import '../../../day_to_day_tasks/domain/entities/day_to_day_task_assignment.dart';
 import '../entities/report_document.dart';
 import '../rendering/report_format_utils.dart';
 
@@ -31,8 +34,11 @@ class BuildDateRangeReportUseCase {
     required ProcrastinationCyclePatternSummary procrastinationCyclePatterns,
     required List<CatalogFrequency> mostCommonCravingCatalog,
     required List<CatalogFrequency> mostCommonProcrastinationCatalog,
+    List<DayToDayTaskAssignment> dayToDayTasks = const <DayToDayTaskAssignment>[],
     Map<String, String> goalTitles = const <String, String>{},
     Map<String, String> requirementTitles = const <String, String>{},
+    Map<String, String> cravingCatalogNames = const <String, String>{},
+    Map<String, String> procrastinationCatalogNames = const <String, String>{},
   }) {
     final int plannedMinutes = dayTargets.fold(0, (int sum, DayTarget t) => sum + (t.plannedMinutes ?? 0));
     final int actualMinutes = dayTargets.fold(0, (int sum, DayTarget t) => sum + (t.actualMinutes ?? 0));
@@ -53,6 +59,60 @@ class BuildDateRangeReportUseCase {
     ];
     final List<String> lessonLines =
         dayPlans.map((DayPlan d) => d.reflection).whereType<String>().toList(growable: false);
+
+    // Aggregate day-to-day tasks
+    final Map<String, Map<DayToDayTaskStatus, int>> taskAggregates = <String, Map<DayToDayTaskStatus, int>>{};
+    for (final DayToDayTaskAssignment a in dayToDayTasks) {
+      final String title = a.title;
+      final Map<DayToDayTaskStatus, int> counts = taskAggregates.putIfAbsent(
+        title,
+        () => <DayToDayTaskStatus, int>{
+          DayToDayTaskStatus.followed: 0,
+          DayToDayTaskStatus.partiallyFollowed: 0,
+          DayToDayTaskStatus.skipped: 0,
+          DayToDayTaskStatus.didNotFollow: 0,
+        },
+      );
+      if (counts.containsKey(a.status)) {
+        counts[a.status] = counts[a.status]! + 1;
+      }
+    }
+
+    final List<String> taskSummaryLines = <String>[];
+    taskAggregates.forEach((String title, Map<DayToDayTaskStatus, int> counts) {
+      final int followed = counts[DayToDayTaskStatus.followed] ?? 0;
+      final int partial = counts[DayToDayTaskStatus.partiallyFollowed] ?? 0;
+      final int skipped = counts[DayToDayTaskStatus.skipped] ?? 0;
+      final int didNotFollow = counts[DayToDayTaskStatus.didNotFollow] ?? 0;
+      final int total = followed + partial + skipped + didNotFollow;
+
+      if (total > 0) {
+        final List<String> parts = <String>[];
+        if (followed > 0) {
+          parts.add('Followed: $followed');
+        }
+        if (partial > 0) {
+          parts.add('Partially: $partial');
+        }
+        if (skipped > 0) {
+          parts.add('Skipped: $skipped');
+        }
+        if (didNotFollow > 0) {
+          parts.add('Did not follow: $didNotFollow');
+        }
+        taskSummaryLines.add('$title ($total times) \u2014 ${parts.join(", ")}');
+      }
+    });
+
+    final List<String> summaryLines = dayPlans
+        .where((DayPlan d) => d.summary != null && d.summary!.trim().isNotEmpty)
+        .map((DayPlan d) {
+          final String dateStr = ReportFormatUtils.date(d.localDate);
+          final String? summaryText = DeltaTextCodec.decodeToPlainText(d.summary);
+          return '$dateStr: ${summaryText ?? ""}';
+        })
+        .where((String line) => line.split(': ').last.trim().isNotEmpty)
+        .toList(growable: false);
 
     return ReportDocument(
       title: title,
@@ -80,6 +140,10 @@ class BuildDateRangeReportUseCase {
         ReportSection(
           title: 'Requirements worked on',
           bullets: requirementIds.map((String id) => requirementTitles[id] ?? id).toList(growable: false),
+        ),
+        ReportSection(
+          title: 'Day-to-day Tasks summary',
+          bullets: taskSummaryLines.isEmpty ? const <String>['No day-to-day tasks tracked.'] : taskSummaryLines,
         ),
         ReportSection(
           title: 'Craving patterns',
@@ -115,6 +179,12 @@ class BuildDateRangeReportUseCase {
         ReportSection(title: 'Repeated triggers', bullets: triggerFrequencyLines),
         ReportSection(title: 'Best recovery strategies', bullets: recoveryStrategyLines),
         ReportSection(title: 'Major lessons', bullets: lessonLines),
+        if (summaryLines.isNotEmpty)
+          ReportSection(title: 'Daily summaries', bullets: summaryLines),
+        if (cravingEvents.isNotEmpty)
+          ReportDetailsHelper.buildDetailedCravingsSection(cravingEvents, cravingCatalogNames),
+        if (procrastinationEvents.isNotEmpty)
+          ReportDetailsHelper.buildDetailedProcrastinationSection(procrastinationEvents, procrastinationCatalogNames),
       ],
     );
   }

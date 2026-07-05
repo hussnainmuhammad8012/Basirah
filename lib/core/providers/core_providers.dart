@@ -19,6 +19,7 @@ import '../database/daos/metrics_dao.dart';
 import '../database/daos/reports_dao.dart';
 import '../database/daos/requirements_dao.dart';
 import '../database/daos/urge_logs_dao.dart';
+import '../database/daos/day_to_day_tasks_dao.dart';
 import '../haptics/haptics_service.dart';
 import '../notifications/notification_service.dart';
 import '../security/app_lock_service.dart';
@@ -84,6 +85,10 @@ final Provider<BackupHistoryDao> backupHistoryDaoProvider = Provider<BackupHisto
 
 final Provider<AttachmentsDao> attachmentsDaoProvider = Provider<AttachmentsDao>(
   (Ref ref) => ref.watch(appDatabaseProvider).attachmentsDao,
+);
+
+final Provider<DayToDayTasksDao> dayToDayTasksDaoProvider = Provider<DayToDayTasksDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).dayToDayTasksDao,
 );
 
 /// Watches a single `app_settings` key-value entry. Shared across features

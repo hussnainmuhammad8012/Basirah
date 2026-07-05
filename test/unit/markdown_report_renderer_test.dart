@@ -19,7 +19,7 @@ void main() {
     final String markdown = renderer.render(document);
     expect(markdown, contains('# Daily Report'));
     expect(markdown, contains('_2030-01-01_'));
-    expect(markdown, contains('Generated: 2030-01-02 09:05'));
+    expect(markdown, contains('Generated: January 2, 2030 at 9:05 AM'));
   });
 
   test('renders section fields as bold label bullet points', () {

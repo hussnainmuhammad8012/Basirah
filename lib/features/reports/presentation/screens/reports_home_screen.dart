@@ -400,7 +400,7 @@ class _ReportPreview extends ConsumerWidget {
               ],
               const SizedBox(height: AppSpacing.md),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
+                constraints: const BoxConstraints(maxHeight: 500),
                 child: SingleChildScrollView(
                   child: SelectableText(markdown, style: AppTypography.bodyMedium),
                 ),
@@ -409,8 +409,8 @@ class _ReportPreview extends ConsumerWidget {
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: BasirahSecondaryButton(
-                      label: 'Share / Save',
+                    child: BasirahPrimaryButton(
+                      label: 'Export / Share Report',
                       icon: Icons.ios_share_outlined,
                       onPressed: () => _export(context, ref, document),
                     ),

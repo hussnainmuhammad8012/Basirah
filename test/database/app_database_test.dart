@@ -8,6 +8,7 @@ library;
 import 'package:basirah/core/database/app_database.dart';
 import 'package:basirah/core/database/database_connection.dart';
 import 'package:basirah/core/database/tables/goals_table.dart';
+import 'package:basirah/core/database/tables/day_to_day_tasks_table.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,7 +24,7 @@ void main() {
   });
 
   test('creates a fresh database at the latest schema version', () async {
-    expect(database.schemaVersion, 1);
+    expect(database.schemaVersion, 2);
     final List<GoalRow> goals = await database.goalsDao.getGoalById('missing').then(
           (row) => row == null ? <GoalRow>[] : <GoalRow>[row],
         );
@@ -120,5 +121,79 @@ void main() {
         await database.requirementsDao.getRequirementById('req-orphan');
     expect(requirement, isNotNull);
     expect(requirement!.goalId, isNull);
+  });
+
+  test('day-to-day tasks templates and assignments database CRUD', () async {
+    final DateTime now = DateTime.now().toUtc();
+
+    // Create template
+    await database.dayToDayTasksDao.insertTask(
+      DayToDayTasksCompanion.insert(
+        id: 'task-1',
+        title: 'Exercise daily',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final List<DayToDayTaskRow> tasks = await database.dayToDayTasksDao.watchAllTasks().first;
+    expect(tasks, hasLength(1));
+    expect(tasks.single.title, 'Exercise daily');
+
+    // Create day plan
+    await database.daysDao.insertDayPlan(
+      DayPlansCompanion.insert(
+        id: 'day-1',
+        localDate: now,
+        plannedStartAt: Value<DateTime>(now),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    // Create assignment
+    await database.dayToDayTasksDao.insertAssignment(
+      DayToDayTaskAssignmentsCompanion.insert(
+        id: 'assign-1',
+        dayPlanId: 'day-1',
+        taskId: const Value<String?>('task-1'),
+        title: 'Exercise daily',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final List<DayToDayTaskAssignmentRow> assigns =
+        await database.dayToDayTasksDao.getAssignmentsForDay('day-1');
+    expect(assigns, hasLength(1));
+    expect(assigns.single.title, 'Exercise daily');
+    expect(assigns.single.status, DayToDayTaskStatusValues.pending);
+
+    // Update assignment status
+    await database.dayToDayTasksDao.updateAssignment(
+      DayToDayTaskAssignmentsCompanion(
+        id: const Value<String>('assign-1'),
+        dayPlanId: const Value<String>('day-1'),
+        title: const Value<String>('Exercise daily'),
+        status: const Value<String>(DayToDayTaskStatusValues.followed),
+        justificationDeltaJson: const Value<String?>('Done on time'),
+        createdAt: Value<DateTime>(now),
+        updatedAt: Value<DateTime>(now),
+      ),
+    );
+
+    final List<DayToDayTaskAssignmentRow> updatedAssigns =
+        await database.dayToDayTasksDao.getAssignmentsForDay('day-1');
+    expect(updatedAssigns.single.status, DayToDayTaskStatusValues.followed);
+    expect(updatedAssigns.single.justificationDeltaJson, 'Done on time');
+
+    // Soft delete template
+    await database.dayToDayTasksDao.softDeleteTask('task-1', now);
+    final List<DayToDayTaskRow> activeTasks = await database.dayToDayTasksDao.watchActiveTasks().first;
+    expect(activeTasks, isEmpty);
+
+    final DayToDayTaskRow? softDeleted = await database.dayToDayTasksDao.getTaskById('task-1');
+    expect(softDeleted, isNotNull);
+    expect(softDeleted!.deletedAt, isNotNull);
   });
 }

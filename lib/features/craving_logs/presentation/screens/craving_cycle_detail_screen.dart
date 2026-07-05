@@ -4,6 +4,7 @@ library;
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +13,7 @@ import '../../../../core/domain/urge_enums.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/widgets/basirah_button.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
@@ -57,8 +59,8 @@ class CravingCycleDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Started ${cycle.startedAt.toLocal().toString().split('.').first}'
-                '${cycle.endedAt == null ? '' : ' \u2022 Ended ${cycle.endedAt!.toLocal().toString().split('.').first}'}',
+                'Started ${DateTimeUtils.formatDateTime(cycle.startedAt)}'
+                '${cycle.endedAt == null ? '' : ' • Ended ${DateTimeUtils.formatDateTime(cycle.endedAt!)}'}',
                 style: AppTypography.subtitle,
               ),
               if (cycle.mainTrigger != null) ...<Widget>[
@@ -115,8 +117,8 @@ class CravingCycleDetailScreen extends ConsumerWidget {
 
   Future<void> _showResolveSheet(BuildContext context, WidgetRef ref, CravingCycle cycle) async {
     CycleStatus status = CycleStatus.resolved;
-    final TextEditingController reflectionController = TextEditingController();
-    final TextEditingController whatStoppedController = TextEditingController();
+    final QuillController reflectionController = QuillController.basic();
+    final QuillController whatStoppedController = QuillController.basic();
 
     await showModalBottomSheet<void>(
       context: context,
@@ -130,56 +132,58 @@ class CravingCycleDetailScreen extends ConsumerWidget {
               top: AppSpacing.lg,
               bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                const Text('Resolve cycle', style: AppTypography.titleLarge),
-                const SizedBox(height: AppSpacing.md),
-                DropdownButtonFormField<CycleStatus>(
-                  initialValue: status,
-                  decoration: const InputDecoration(labelText: 'Status'),
-                  items: const <DropdownMenuItem<CycleStatus>>[
-                    DropdownMenuItem<CycleStatus>(value: CycleStatus.resolved, child: Text('Resolved')),
-                    DropdownMenuItem<CycleStatus>(
-                        value: CycleStatus.abandoned, child: Text('Abandoned')),
-                    DropdownMenuItem<CycleStatus>(
-                        value: CycleStatus.unresolved, child: Text('Unresolved')),
-                  ],
-                  onChanged: (CycleStatus? value) => setModalState(() => status = value ?? status),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                BasirahTextField(
-                  label: 'What finally stopped it',
-                  controller: whatStoppedController,
-                  maxLines: 2,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                BasirahTextField(
-                  label: 'Reflection',
-                  controller: reflectionController,
-                  maxLines: 3,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                ElevatedButton(
-                  onPressed: () async {
-                    await ref.read(resolveCravingCycleUseCaseProvider)(
-                      cycle,
-                      status: status,
-                      reflection: reflectionController.text.trim().isEmpty
-                          ? null
-                          : reflectionController.text.trim(),
-                      whatStoppedIt: whatStoppedController.text.trim().isEmpty
-                          ? null
-                          : whatStoppedController.text.trim(),
-                    );
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                    }
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const Text('Resolve cycle', style: AppTypography.titleLarge),
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<CycleStatus>(
+                    initialValue: status,
+                    decoration: const InputDecoration(labelText: 'Status'),
+                    items: const <DropdownMenuItem<CycleStatus>>[
+                      DropdownMenuItem<CycleStatus>(value: CycleStatus.resolved, child: Text('Resolved')),
+                      DropdownMenuItem<CycleStatus>(
+                          value: CycleStatus.abandoned, child: Text('Abandoned')),
+                      DropdownMenuItem<CycleStatus>(
+                          value: CycleStatus.unresolved, child: Text('Unresolved')),
+                    ],
+                    onChanged: (CycleStatus? value) => setModalState(() => status = value ?? status),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BasirahRichTextEditor(
+                    label: 'What finally stopped it',
+                    controller: whatStoppedController,
+                    placeholder: 'What helped end this craving cycle...',
+                    maxHeight: 120,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BasirahRichTextEditor(
+                    label: 'Reflection',
+                    controller: reflectionController,
+                    placeholder: 'What did you learn from this cycle...',
+                    maxHeight: 150,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  ElevatedButton(
+                    onPressed: () async {
+                      final String? reflectionJson = BasirahRichTextEditor.encodeController(reflectionController);
+                      final String? whatStoppedJson = BasirahRichTextEditor.encodeController(whatStoppedController);
+                      await ref.read(resolveCravingCycleUseCaseProvider)(
+                        cycle,
+                        status: status,
+                        reflection: reflectionJson,
+                        whatStoppedIt: whatStoppedJson,
+                      );
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+                    child: const Text('Save'),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -297,7 +301,7 @@ class _CravingEventTileState extends State<_CravingEventTile> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            event.occurredAt.toLocal().toString().split('.').first,
+                            DateTimeUtils.formatDateTime(event.occurredAt),
                             style: AppTypography.bodyMedium,
                           ),
                           Text(

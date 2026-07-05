@@ -77,11 +77,13 @@ void main() {
     );
 
     final ReportSection cravings =
-        document.sections.firstWhere((ReportSection s) => s.title == 'Cravings attached');
-    expect(cravings.bullets.single, contains('Sugar'));
+        document.sections.firstWhere((ReportSection s) => s.title == 'Detailed Cravings Log');
+    expect(cravings.subsections.single.title, contains('Sugar'));
 
     final ReportSection procrastination =
-        document.sections.firstWhere((ReportSection s) => s.title == 'Procrastination attached');
-    expect(procrastination.bullets.single, contains('20m'));
+        document.sections.firstWhere((ReportSection s) => s.title == 'Detailed Procrastination Log');
+    final ReportField durationField = procrastination.subsections.single.fields
+        .firstWhere((ReportField f) => f.label == 'Duration');
+    expect(durationField.value, contains('20'));
   });
 }

@@ -2,6 +2,8 @@
 /// pure and Flutter-independent like the rest of `domain/`.
 library;
 
+import '../../../../core/utils/date_time_utils.dart';
+
 abstract final class ReportFormatUtils {
   static String minutes(int? minutes) {
     if (minutes == null) {
@@ -19,21 +21,11 @@ abstract final class ReportFormatUtils {
   }
 
   static String date(DateTime? dateTime) {
-    if (dateTime == null) {
-      return 'not set';
-    }
-    final DateTime local = dateTime.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${local.year}-${two(local.month)}-${two(local.day)}';
+    return DateTimeUtils.formatDate(dateTime);
   }
 
   static String dateTime(DateTime? dateTime) {
-    if (dateTime == null) {
-      return 'not set';
-    }
-    final DateTime local = dateTime.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${date(dateTime)} ${two(local.hour)}:${two(local.minute)}';
+    return DateTimeUtils.formatDateTime(dateTime);
   }
 
   static String percent(double ratio) => '${(ratio * 100).round()}%';

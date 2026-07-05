@@ -14,6 +14,7 @@ import '../../../day_planning/domain/entities/day_commitment.dart';
 import '../../../day_planning/domain/entities/day_plan.dart';
 import '../../../day_planning/domain/entities/day_target.dart';
 import '../../../day_planning/domain/entities/work_entry.dart';
+import '../../../day_to_day_tasks/domain/entities/day_to_day_task_assignment.dart';
 import '../../../procrastination_logs/domain/entities/procrastination_cycle.dart';
 import '../../../procrastination_logs/domain/entities/procrastination_event.dart';
 import '../entities/report_document.dart';
@@ -31,6 +32,7 @@ class BuildDailyReportUseCase {
     required List<CravingCycle> cravingCycles,
     required List<ProcrastinationEvent> procrastinationEvents,
     required List<ProcrastinationCycle> procrastinationCycles,
+    List<DayToDayTaskAssignment> dayToDayTasks = const <DayToDayTaskAssignment>[],
     Map<String, String> goalTitles = const <String, String>{},
     Map<String, String> requirementTitles = const <String, String>{},
     Map<String, String> cravingCatalogNames = const <String, String>{},
@@ -59,6 +61,8 @@ class BuildDailyReportUseCase {
       return 'Unassigned';
     }
 
+    final String? plainSummary = DeltaTextCodec.decodeToPlainText(dayPlan.summary);
+
     return ReportDocument(
       title: 'Daily Report \u2014 ${ReportFormatUtils.date(dayPlan.localDate)}',
       subtitle: ReportFormatUtils.titleCaseFromCamel(dayPlan.dayType.name),
@@ -77,6 +81,11 @@ class BuildDailyReportUseCase {
               ReportField('Average quality of time', ReportFormatUtils.rating(averageQuality.round())),
           ],
         ),
+        if (plainSummary != null && plainSummary.trim().isNotEmpty)
+          ReportSection(
+            title: 'Summary of the day',
+            paragraphs: <String>[plainSummary],
+          ),
         ReportSection(
           title: 'Commitments',
           bullets: commitments
@@ -92,6 +101,14 @@ class BuildDailyReportUseCase {
                   '${ownerLabel(w.goalId, w.requirementId)}: ${ReportFormatUtils.minutes(w.workedMinutes)}'
                   '${w.qualityRating != null ? ' (quality ${ReportFormatUtils.rating(w.qualityRating)})' : ''}'
                   '${w.whatWorkedOn != null ? ' \u2014 ${w.whatWorkedOn}' : ''}')
+              .toList(growable: false),
+        ),
+        ReportSection(
+          title: 'Day-to-day Tasks',
+          bullets: dayToDayTasks
+              .map((DayToDayTaskAssignment a) =>
+                  '${a.title} \u2014 ${ReportFormatUtils.titleCaseFromCamel(a.status.name)}'
+                  '${a.justification != null ? ': ${a.justification}' : ''}')
               .toList(growable: false),
         ),
         ReportSection(
@@ -215,7 +232,6 @@ class BuildDailyReportUseCase {
           paragraphs: <String>[
             if (dayPlan.reflection != null) 'Reflection: ${dayPlan.reflection}',
             if (dayPlan.tomorrowRisk != null) 'Tomorrow risk: ${dayPlan.tomorrowRisk}',
-            if (dayPlan.summary != null) 'Summary: ${dayPlan.summary}',
           ],
         ),
       ],

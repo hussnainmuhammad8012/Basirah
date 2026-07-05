@@ -105,12 +105,55 @@ class _TodayCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<DayPlan?> todayAsync = ref.watch(todayDayPlanProvider);
+    final bool isEodPassed = ref.watch(isEndOfDayTimePassedProvider);
 
     return todayAsync.when(
       loading: () => const BasirahCard(child: Text('Loading today\u2019s plan...')),
       error: (Object error, StackTrace stackTrace) => BasirahCard(child: Text('Error: $error')),
       data: (DayPlan? dayPlan) {
         if (dayPlan == null) {
+          if (isEodPassed) {
+            return BasirahCard(
+              onTap: () async {
+                final result = await ref.read(saveDaySummaryUseCaseProvider)(
+                  localDate: DateTime.now(),
+                  summary: '',
+                );
+                result.when(
+                  success: (DayPlan plan) {
+                    if (context.mounted) {
+                      context.push(RouteNames.dayEndOfDayReviewPath(plan.id));
+                    }
+                  },
+                  failure: (failure) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to start summary: ${failure.message}')),
+                      );
+                    }
+                  },
+                );
+              },
+              child: const Row(
+                children: <Widget>[
+                  Icon(Icons.rate_review_outlined, color: AppColors.warning),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text('Day summary is due', style: TextStyle(fontWeight: FontWeight.bold)),
+                        SizedBox(height: 2),
+                        Text('No day plan was started. Tap to write today\u2019s summary.'),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: AppColors.subtitle),
+                ],
+              ),
+            );
+          }
+
           return BasirahCard(
             onTap: () => context.push(RouteNames.dayStart),
             child: const Row(
@@ -125,6 +168,29 @@ class _TodayCard extends ConsumerWidget {
         }
 
         final bool completed = dayPlan.status == DayStatus.completed;
+        if (!completed && isEodPassed) {
+          return BasirahCard(
+            onTap: () => context.push(RouteNames.dayEndOfDayReviewPath(dayPlan.id)),
+            child: const Row(
+              children: <Widget>[
+                Icon(Icons.nightlight_outlined, color: AppColors.warning),
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text('End-of-day review is due', style: TextStyle(fontWeight: FontWeight.bold)),
+                      SizedBox(height: 2),
+                      Text('Your planned day is active. Tap to log actuals and summary.'),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: AppColors.subtitle),
+              ],
+            ),
+          );
+        }
+
         return BasirahCard(
           onTap: () => context.push(RouteNames.dayDetailPath(dayPlan.id)),
           child: Row(

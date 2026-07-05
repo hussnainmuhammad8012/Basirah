@@ -8,6 +8,9 @@ import 'package:basirah/features/day_planning/domain/entities/day_target.dart';
 import 'package:basirah/features/day_planning/domain/entities/work_entry.dart';
 import 'package:basirah/features/day_planning/domain/repositories/day_planning_repository.dart';
 import 'package:basirah/features/day_planning/domain/usecases/start_day_usecase.dart';
+import 'package:basirah/features/day_to_day_tasks/domain/entities/day_to_day_task.dart';
+import 'package:basirah/features/day_to_day_tasks/domain/entities/day_to_day_task_assignment.dart';
+import 'package:basirah/features/day_to_day_tasks/domain/repositories/day_to_day_tasks_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _InMemoryDayPlanningRepository implements DayPlanningRepository {
@@ -80,13 +83,48 @@ class _InMemoryDayPlanningRepository implements DayPlanningRepository {
   Future<void> addWorkEntry(WorkEntry entry) async {}
 }
 
+class _FakeDayToDayTasksRepository implements DayToDayTasksRepository {
+  final List<DayToDayTaskAssignment> assignments = <DayToDayTaskAssignment>[];
+
+  @override
+  Future<void> createAssignment(DayToDayTaskAssignment assignment) async {
+    assignments.add(assignment);
+  }
+
+  @override
+  Future<void> createTask(DayToDayTask task) async {}
+  @override
+  Future<List<DayToDayTask>> getActiveTasks() async => const <DayToDayTask>[];
+  @override
+  Future<List<DayToDayTaskAssignment>> getAssignmentsForDay(String dayPlanId) async => const <DayToDayTaskAssignment>[];
+  @override
+  Future<DayToDayTask?> getTaskById(String id) async => null;
+  @override
+  Future<void> softDeleteTask(String id, DateTime deletedAt) async {}
+  @override
+  Future<void> updateAssignment(DayToDayTaskAssignment assignment) async {}
+  @override
+  Future<void> updateTask(DayToDayTask task) async {}
+  @override
+  Stream<List<DayToDayTask>> watchActiveTasks() => Stream<List<DayToDayTask>>.value(const <DayToDayTask>[]);
+  @override
+  Stream<List<DayToDayTask>> watchAllTasks() => Stream<List<DayToDayTask>>.value(const <DayToDayTask>[]);
+  @override
+  Stream<List<DayToDayTaskAssignment>> watchAssignmentsForDay(String dayPlanId) =>
+      Stream<List<DayToDayTaskAssignment>>.value(const <DayToDayTaskAssignment>[]);
+  @override
+  Stream<DayToDayTask?> watchTaskById(String id) => Stream<DayToDayTask?>.value(null);
+}
+
 void main() {
   late _InMemoryDayPlanningRepository repository;
+  late _FakeDayToDayTasksRepository dayToDayTasksRepository;
   late StartDayUseCase useCase;
 
   setUp(() {
     repository = _InMemoryDayPlanningRepository();
-    useCase = StartDayUseCase(repository);
+    dayToDayTasksRepository = _FakeDayToDayTasksRepository();
+    useCase = StartDayUseCase(repository, dayToDayTasksRepository);
   });
 
   test('rejects starting a day with no targets', () async {

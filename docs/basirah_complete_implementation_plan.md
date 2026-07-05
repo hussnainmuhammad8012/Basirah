@@ -3216,3 +3216,22 @@ The final product should feel like:
 - A secure personal growth archive.
 
 **Basirah = See. Debug. Rewire.**
+
+---
+
+## 24. Day-to-Day Tasks (Habits) Extension & Start Day Wizard Refactoring
+
+Implemented in July 2026.
+*   **Goal Selection Refactoring**: Wizard flow updated to select Single Goal vs Multi Goal first, then drill down to choose Single Requirement vs Multi Requirements of that goal on page 2.
+*   **Day-to-day Tasks (Habitual Tasks) Module**: Catalog templates and daily assignments tracking integrated.
+*   **Evaluation & EOD review**: ChoiceChips for evaluation status (followed, partiallyFollowed, skipped, didNotFollow) with textual justifications.
+*   **Reports Rollup**: Completion frequency listed on daily, date-range (weekly/monthly/yearly), and goal/requirement reports.
+
+## 25. Summary of the Day Feature
+
+Implemented in July 2026.
+*   **Daily Summary**: Rich-text editing of daily summary using `BasirahRichTextEditor` prompted at the configured end-of-day time.
+*   **Mandatory Prompting**: Check settings to evaluate if EOD has passed. Prompts user on the home screen whether they started a day or not.
+*   **Summary-Only Days**: Support for writing summaries on unstarted days by implicitly starting/completing empty plans for that date.
+*   **Reports Rollup**: Formats and renders decoded rich-text summaries in daily, date-range (weekly/monthly/yearly), goal, and requirement reports.
+

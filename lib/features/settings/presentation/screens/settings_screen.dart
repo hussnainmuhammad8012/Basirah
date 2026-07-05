@@ -376,6 +376,10 @@ class _DayPlanningSection extends ConsumerWidget {
           trailingText: '$minWorkMinutes min',
           onTap: () => _pickMinimumWorkMinutes(context, ref, minWorkMinutes),
         ),
+        SettingsNavTile(
+          title: 'Day-to-day tasks templates',
+          onTap: () => context.push(RouteNames.dayToDayTasks),
+        ),
       ],
     );
   }

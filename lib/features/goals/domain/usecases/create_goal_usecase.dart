@@ -26,6 +26,7 @@ class CreateGoalUseCase {
     MinimumHoursPeriod? minimumHoursPeriod,
     int activeDaysMask = 127,
     GoalProgressStrategy progressStrategy = GoalProgressStrategy.basedOnRequirements,
+    GoalStatus status = GoalStatus.draft,
   }) async {
     if (title.trim().isEmpty) {
       return const Failure<Goal>(ValidationFailure('Goal title cannot be empty.'));
@@ -45,7 +46,7 @@ class CreateGoalUseCase {
       minimumHoursValue: minimumHoursValue,
       minimumHoursPeriod: minimumHoursPeriod,
       activeDaysMask: activeDaysMask,
-      status: GoalStatus.draft,
+      status: status,
       progressStrategy: progressStrategy,
     );
 

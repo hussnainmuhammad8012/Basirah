@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/delta_text_codec.dart';
 import '../../../../core/widgets/basirah_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/entrance_fade.dart';
@@ -62,13 +63,21 @@ class GoalsListScreen extends ConsumerWidget {
                           children: <Widget>[
                             Text(goal.title, style: AppTypography.titleMedium),
                             if (goal.description != null) ...<Widget>[
-                              const SizedBox(height: 4),
-                              Text(
-                                goal.description!,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.subtitle,
-                              ),
+                              () {
+                                final String? plainText = DeltaTextCodec.decodeToPlainText(goal.description);
+                                if (plainText == null || plainText.trim().isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    plainText,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.subtitle,
+                                  ),
+                                );
+                              }(),
                             ],
                             const SizedBox(height: AppSpacing.sm),
                             GoalStatusBadge(status: goal.status),

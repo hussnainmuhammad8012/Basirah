@@ -39,9 +39,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Step 2: select the goal.
-    expect(find.text('Which goal(s) will you work on?'), findsOneWidget);
-    await tester.tap(find.text('Ship Basirah'));
-    await tester.pumpAndSettle();
+    expect(find.text('Which goal will you work on?'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
@@ -50,7 +48,12 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    // Step 4: commitments.
+    // Step 4: day-to-day tasks.
+    expect(find.text('Day-to-day habitual tasks'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Step 5: commitments.
     expect(find.text('Your three must-do commitments'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextFormField, 'Title').first, 'Write the report');
     await tester.tap(find.text('Start day'));

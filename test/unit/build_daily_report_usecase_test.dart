@@ -49,7 +49,7 @@ void main() {
       procrastinationCycles: const <ProcrastinationCycle>[],
     );
 
-    expect(document.title, contains('2030-01-01'));
+    expect(document.title, contains('January 1, 2030'));
     final ReportSection overview = document.sections.firstWhere((ReportSection s) => s.title == 'Overview');
     expect(overview.fields.any((ReportField f) => f.label == 'Planned time' && f.value == '1h'), isTrue);
     expect(overview.fields.any((ReportField f) => f.label == 'Actual time' && f.value == '45m'), isTrue);

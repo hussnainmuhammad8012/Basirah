@@ -51,7 +51,7 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
   final TextEditingController _durationController = TextEditingController();
   late QuillController _requirementPartController;
   late QuillController _whyController;
-  final TextEditingController _emotionalStateController = TextEditingController();
+  late QuillController _emotionalStateController;
   late QuillController _whatFixedItController;
   late QuillController _howReturnedController;
   late QuillController _noteController;
@@ -79,6 +79,7 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
     _whatFixedItController = QuillController.basic();
     _howReturnedController = QuillController.basic();
     _noteController = QuillController.basic();
+    _emotionalStateController = QuillController.basic();
   }
 
   @override
@@ -108,6 +109,8 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
     final String? returnedJson = BasirahRichTextEditor.encodeController(_howReturnedController);
     final String? noteJson = BasirahRichTextEditor.encodeController(_noteController);
 
+    final String? emotionalStateJson = BasirahRichTextEditor.encodeController(_emotionalStateController);
+
     final ProcrastinationEvent event = await useCase(
       LogProcrastinationEventInput(
         id: _eventId,
@@ -119,7 +122,7 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
         durationMinutes: int.tryParse(_durationController.text.trim()),
         requirementPart: reqPartJson,
         whyThisPartCausedDelay: whyJson,
-        emotionalState: _textOrNull(_emotionalStateController.text),
+        emotionalState: emotionalStateJson,
         difficultyRating: _difficulty,
         clarityRating: _clarity,
         energyRating: _energy,
@@ -196,7 +199,12 @@ class _LogProcrastinationEventScreenState extends ConsumerState<LogProcrastinati
               placeholder: 'What was the core resistance?',
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'Emotional state', controller: _emotionalStateController),
+            BasirahRichTextEditor(
+              label: 'Emotional state',
+              controller: _emotionalStateController,
+              placeholder: 'How were you feeling...',
+              maxHeight: 120,
+            ),
             const SizedBox(height: AppSpacing.md),
             BasirahTextField(
               label: 'Duration (minutes)',

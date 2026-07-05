@@ -4,7 +4,27 @@
 /// day planning, cycles, and reports.
 library;
 
+import 'package:intl/intl.dart';
+
 abstract final class DateTimeUtils {
+  /// Formats a DateTime as "April 12, 2026".
+  static String formatDate(DateTime? dateTime) {
+    if (dateTime == null) return 'not set';
+    return DateFormat('MMMM d, yyyy').format(dateTime.toLocal());
+  }
+
+  /// Formats a DateTime as "2:15 PM".
+  static String formatTime(DateTime? dateTime) {
+    if (dateTime == null) return 'not set';
+    return DateFormat('h:mm a').format(dateTime.toLocal());
+  }
+
+  /// Formats a DateTime as "April 12, 2026 at 2:15 PM".
+  static String formatDateTime(DateTime? dateTime) {
+    if (dateTime == null) return 'not set';
+    return DateFormat("MMMM d, yyyy 'at' h:mm a").format(dateTime.toLocal());
+  }
+
   /// Returns the local calendar date (no time component) for [dateTime],
   /// used as the `localDate` key on `day_plans`.
   static DateTime localDateOnly(DateTime dateTime) {

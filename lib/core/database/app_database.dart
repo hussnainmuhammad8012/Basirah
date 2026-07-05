@@ -18,6 +18,7 @@ import 'tables/day_tables.dart';
 import 'tables/urge_tables.dart';
 import 'tables/note_tables.dart';
 import 'tables/backup_tables.dart';
+import 'tables/day_to_day_tasks_table.dart';
 
 import 'daos/goals_dao.dart';
 import 'daos/requirements_dao.dart';
@@ -28,6 +29,7 @@ import 'daos/metrics_dao.dart';
 import 'daos/reports_dao.dart';
 import 'daos/backup_history_dao.dart';
 import 'daos/attachments_dao.dart';
+import 'daos/day_to_day_tasks_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -52,6 +54,8 @@ part 'app_database.g.dart';
     Reports,
     BackupHistory,
     AppSettings,
+    DayToDayTasks,
+    DayToDayTaskAssignments,
   ],
   daos: <Type>[
     GoalsDao,
@@ -63,6 +67,7 @@ part 'app_database.g.dart';
     ReportsDao,
     BackupHistoryDao,
     AttachmentsDao,
+    DayToDayTasksDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -71,12 +76,10 @@ class AppDatabase extends _$AppDatabase {
   /// Current schema version. See docs/local/module_docs/database.md for the
   /// full version history before changing this number.
   ///
-  /// v1 -> initial schema covering all MVP+ tables described in plan
-  ///       section 8.3 (goals, requirements, day planning, urge timer,
-  ///       craving/procrastination catalogs+cycles+events, cycle groups,
-  ///       attachments, reports, backup history, app settings).
+  /// v1 -> initial schema covering all MVP+ tables.
+  /// v2 -> introduces day_to_day_tasks and day_to_day_task_assignments.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,10 +87,10 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
         },
         onUpgrade: (Migrator m, int from, int to) async {
-          // No migrations yet: v1 is the initial released schema.
-          // Future versions must add explicit `if (from < N) { ... }`
-          // steps here, each documented in
-          // docs/local/module_docs/database.md, per plan section 8.2.
+          if (from < 2) {
+            await m.createTable(dayToDayTasks);
+            await m.createTable(dayToDayTaskAssignments);
+          }
         },
         beforeOpen: (OpeningDetails details) async {
           await customStatement('PRAGMA foreign_keys = ON');

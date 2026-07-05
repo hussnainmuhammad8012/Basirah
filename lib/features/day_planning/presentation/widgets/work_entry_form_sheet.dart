@@ -3,10 +3,12 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/basirah_button.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
 import '../../domain/entities/day_target.dart';
 import '../controllers/day_planning_providers.dart';
@@ -39,9 +41,9 @@ class WorkEntryFormSheet extends ConsumerStatefulWidget {
 class _WorkEntryFormSheetState extends ConsumerState<WorkEntryFormSheet> {
   final TextEditingController _minutesController = TextEditingController();
   final TextEditingController _qualityController = TextEditingController();
-  final TextEditingController _whatWorkedOnController = TextEditingController();
-  final TextEditingController _coveredController = TextEditingController();
-  final TextEditingController _leftController = TextEditingController();
+  final QuillController _whatWorkedOnController = QuillController.basic();
+  final QuillController _coveredController = QuillController.basic();
+  final QuillController _leftController = QuillController.basic();
   bool _submitting = false;
 
   @override
@@ -64,15 +66,19 @@ class _WorkEntryFormSheetState extends ConsumerState<WorkEntryFormSheet> {
     }
 
     setState(() => _submitting = true);
+    final String? whatWorkedOnJson = BasirahRichTextEditor.encodeController(_whatWorkedOnController);
+    final String? coveredJson = BasirahRichTextEditor.encodeController(_coveredController);
+    final String? leftJson = BasirahRichTextEditor.encodeController(_leftController);
+
     final result = await ref.read(logWorkEntryUseCaseProvider)(
       dayPlanId: widget.dayPlanId,
       goalId: widget.target.goalId,
       requirementId: widget.target.requirementId,
       workedMinutes: minutes,
       qualityRating: int.tryParse(_qualityController.text.trim()),
-      whatWorkedOn: _whatWorkedOnController.text.trim().isEmpty ? null : _whatWorkedOnController.text,
-      covered: _coveredController.text.trim().isEmpty ? null : _coveredController.text,
-      left: _leftController.text.trim().isEmpty ? null : _leftController.text,
+      whatWorkedOn: whatWorkedOnJson,
+      covered: coveredJson,
+      left: leftJson,
     );
 
     if (!mounted) {
@@ -91,7 +97,7 @@ class _WorkEntryFormSheetState extends ConsumerState<WorkEntryFormSheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -111,16 +117,27 @@ class _WorkEntryFormSheetState extends ConsumerState<WorkEntryFormSheet> {
               controller: _qualityController,
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            BasirahTextField(
+            const SizedBox(height: AppSpacing.md),
+            BasirahRichTextEditor(
               label: 'What did you work on?',
               controller: _whatWorkedOnController,
-              maxLines: 2,
+              placeholder: 'Describe what you worked on...',
+              maxHeight: 120,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            BasirahTextField(label: 'What did you cover?', controller: _coveredController, maxLines: 2),
-            const SizedBox(height: AppSpacing.sm),
-            BasirahTextField(label: 'What is left?', controller: _leftController, maxLines: 2),
+            const SizedBox(height: AppSpacing.md),
+            BasirahRichTextEditor(
+              label: 'What did you cover?',
+              controller: _coveredController,
+              placeholder: 'What topics or areas did you cover...',
+              maxHeight: 120,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            BasirahRichTextEditor(
+              label: 'What is left?',
+              controller: _leftController,
+              placeholder: 'What remains to be done...',
+              maxHeight: 120,
+            ),
             const SizedBox(height: AppSpacing.lg),
             BasirahPrimaryButton(label: 'Save', isLoading: _submitting, onPressed: _submit),
           ],

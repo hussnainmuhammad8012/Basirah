@@ -50,9 +50,9 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _freeTextNameController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _environmentController = TextEditingController();
+  late QuillController _environmentController;
   final TextEditingController _peopleController = TextEditingController();
-  final TextEditingController _triggerController = TextEditingController();
+  late QuillController _triggerController;
   late QuillController _whatHappenedController;
   late QuillController _experienceController;
   late QuillController _whatHelpedController;
@@ -80,6 +80,8 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
     _experienceController = QuillController.basic();
     _whatHelpedController = QuillController.basic();
     _whatMadeWorseController = QuillController.basic();
+    _environmentController = QuillController.basic();
+    _triggerController = QuillController.basic();
   }
 
   UrgeOutcome _parseOutcome(String? raw) {
@@ -123,6 +125,9 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
     final String? whatHelpedJson = BasirahRichTextEditor.encodeController(_whatHelpedController);
     final String? whatMadeWorseJson = BasirahRichTextEditor.encodeController(_whatMadeWorseController);
 
+    final String? environmentJson = BasirahRichTextEditor.encodeController(_environmentController);
+    final String? triggerJson = BasirahRichTextEditor.encodeController(_triggerController);
+
     final CravingEvent event = await useCase(
       LogCravingEventInput(
         id: _eventId,
@@ -134,10 +139,10 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
         requirementId: _requirementId,
         causeType: _causeType,
         locationText: _textOrNull(_locationController.text),
-        environment: _textOrNull(_environmentController.text),
+        environment: environmentJson,
         peopleAroundCount: int.tryParse(_peopleController.text.trim()),
         temperatureType: _temperatureType,
-        trigger: _textOrNull(_triggerController.text),
+        trigger: triggerJson,
         intensityRating: _intensity,
         outcome: _outcome,
         whatHappened: whatHappenedJson,
@@ -215,7 +220,12 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
             const SizedBox(height: AppSpacing.md),
             BasirahTextField(label: 'Location', controller: _locationController),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'Environment', controller: _environmentController, maxLines: 2),
+            BasirahRichTextEditor(
+              label: 'Environment',
+              controller: _environmentController,
+              placeholder: 'Describe your surroundings...',
+              maxHeight: 120,
+            ),
             const SizedBox(height: AppSpacing.md),
             BasirahTextField(
               label: 'People around (count)',
@@ -234,7 +244,12 @@ class _LogCravingEventScreenState extends ConsumerState<LogCravingEventScreen> {
                   setState(() => _temperatureType = value ?? _temperatureType),
             ),
             const SizedBox(height: AppSpacing.md),
-            BasirahTextField(label: 'Trigger', controller: _triggerController, maxLines: 2),
+            BasirahRichTextEditor(
+              label: 'Trigger',
+              controller: _triggerController,
+              placeholder: 'What triggered this craving...',
+              maxHeight: 120,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text('Intensity: $_intensity / 10'),
             Slider(

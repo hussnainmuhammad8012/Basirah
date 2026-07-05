@@ -30,6 +30,9 @@ import '../../../day_planning/domain/entities/day_commitment.dart';
 import '../../../day_planning/domain/entities/day_plan.dart';
 import '../../../day_planning/domain/entities/day_target.dart';
 import '../../../day_planning/domain/entities/work_entry.dart';
+import '../../../day_planning/presentation/controllers/day_planning_providers.dart';
+import '../../../day_to_day_tasks/domain/entities/day_to_day_task_assignment.dart';
+import '../../../day_to_day_tasks/presentation/controllers/day_to_day_tasks_providers.dart';
 import '../../../goals/data/mappers/goal_mapper.dart';
 import '../../../metrics/domain/usecases/analyze_craving_cycle_patterns_usecase.dart';
 import '../../../metrics/domain/usecases/analyze_procrastination_cycle_patterns_usecase.dart';
@@ -226,6 +229,8 @@ Future<ReportDocument> _buildDailyReport(Ref ref, String dayPlanId) async {
     throw StateError('Day plan not found: $dayPlanId');
   }
 
+  final dayToDayTasks = await ref.read(dayToDayTasksRepositoryProvider).getAssignmentsForDay(dayPlanId);
+
   final targets = (await reportsDao.getDayTargetsForDay(dayPlanId)).map(DayTargetMapper.fromRow).toList(growable: false);
   final commitments =
       (await reportsDao.getDayCommitmentsForDay(dayPlanId)).map(DayCommitmentMapper.fromRow).toList(growable: false);
@@ -290,6 +295,7 @@ Future<ReportDocument> _buildDailyReport(Ref ref, String dayPlanId) async {
     cravingCycles: cravingCycles,
     procrastinationEvents: procrastinationEvents,
     procrastinationCycles: procrastinationCycles,
+    dayToDayTasks: dayToDayTasks,
     goalTitles: await _goalTitles(ref, goalIds),
     requirementTitles: await _requirementTitles(ref, requirementIds),
     cravingCatalogNames: await _cravingCatalogNames(ref),
@@ -315,9 +321,11 @@ Future<ReportDocument> _buildDateRangeReport(Ref ref, ReportType type, DateTime 
 
   final List<DayTarget> dayTargets = <DayTarget>[];
   final List<DayCommitment> dayCommitments = <DayCommitment>[];
+  final List<DayToDayTaskAssignment> dayToDayTasks = <DayToDayTaskAssignment>[];
   for (final DayPlan dayPlan in dayPlans) {
     dayTargets.addAll((await reportsDao.getDayTargetsForDay(dayPlan.id)).map(DayTargetMapper.fromRow));
     dayCommitments.addAll((await reportsDao.getDayCommitmentsForDay(dayPlan.id)).map(DayCommitmentMapper.fromRow));
+    dayToDayTasks.addAll(await ref.read(dayToDayTasksRepositoryProvider).getAssignmentsForDay(dayPlan.id));
   }
 
   final cravingEvents =
@@ -361,8 +369,11 @@ Future<ReportDocument> _buildDateRangeReport(Ref ref, ReportType type, DateTime 
     procrastinationCyclePatterns: procrastinationCyclePatterns,
     mostCommonCravingCatalog: mostCommonCravingCatalog,
     mostCommonProcrastinationCatalog: mostCommonProcrastinationCatalog,
+    dayToDayTasks: dayToDayTasks,
     goalTitles: await _goalTitles(ref, goalIds),
     requirementTitles: await _requirementTitles(ref, requirementIds),
+    cravingCatalogNames: cravingCatalogNames,
+    procrastinationCatalogNames: procrastinationCatalogNames,
   );
 }
 
@@ -392,6 +403,23 @@ Future<ReportDocument> _buildGoalReport(Ref ref, String goalId) async {
       .map(ProcrastinationCycleMapper.fromRow)
       .toList(growable: false);
 
+  final Map<String, List<DayToDayTaskAssignment>> dayTasksByPlanId = <String, List<DayToDayTaskAssignment>>{};
+  final Map<String, String> daySummariesByPlanId = <String, String>{};
+  for (final WorkEntry w in workEntries) {
+    if (w.dayPlanId != null) {
+      if (!dayTasksByPlanId.containsKey(w.dayPlanId)) {
+        dayTasksByPlanId[w.dayPlanId!] =
+            await ref.read(dayToDayTasksRepositoryProvider).getAssignmentsForDay(w.dayPlanId!);
+      }
+      if (!daySummariesByPlanId.containsKey(w.dayPlanId)) {
+        final plan = await ref.read(dayPlanningRepositoryProvider).getDayPlanById(w.dayPlanId!);
+        if (plan != null && plan.summary != null) {
+          daySummariesByPlanId[w.dayPlanId!] = plan.summary!;
+        }
+      }
+    }
+  }
+
   return const BuildGoalReportUseCase()(
     goal: GoalMapper.fromRow(goalRow),
     requirements: requirements,
@@ -400,6 +428,8 @@ Future<ReportDocument> _buildGoalReport(Ref ref, String goalId) async {
     cravingCycles: cravingCycles,
     procrastinationEvents: procrastinationEvents,
     procrastinationCycles: procrastinationCycles,
+    dayTasksByPlanId: dayTasksByPlanId,
+    daySummariesByPlanId: daySummariesByPlanId,
     cravingCatalogNames: await _cravingCatalogNames(ref),
     procrastinationCatalogNames: await _procrastinationCatalogNames(ref),
   );
@@ -440,6 +470,23 @@ Future<ReportDocument> _buildRequirementReport(Ref ref, String requirementId) as
       .map(ProcrastinationCycleMapper.fromRow)
       .toList(growable: false);
 
+  final Map<String, List<DayToDayTaskAssignment>> dayTasksByPlanId = <String, List<DayToDayTaskAssignment>>{};
+  final Map<String, String> daySummariesByPlanId = <String, String>{};
+  for (final WorkEntry w in workEntries) {
+    if (w.dayPlanId != null) {
+      if (!dayTasksByPlanId.containsKey(w.dayPlanId)) {
+        dayTasksByPlanId[w.dayPlanId!] =
+            await ref.read(dayToDayTasksRepositoryProvider).getAssignmentsForDay(w.dayPlanId!);
+      }
+      if (!daySummariesByPlanId.containsKey(w.dayPlanId)) {
+        final plan = await ref.read(dayPlanningRepositoryProvider).getDayPlanById(w.dayPlanId!);
+        if (plan != null && plan.summary != null) {
+          daySummariesByPlanId[w.dayPlanId!] = plan.summary!;
+        }
+      }
+    }
+  }
+
   return const BuildRequirementReportUseCase()(
     requirement: requirement,
     parent: parent,
@@ -449,6 +496,8 @@ Future<ReportDocument> _buildRequirementReport(Ref ref, String requirementId) as
     cravingCycles: cravingCycles,
     procrastinationEvents: procrastinationEvents,
     procrastinationCycles: procrastinationCycles,
+    dayTasksByPlanId: dayTasksByPlanId,
+    daySummariesByPlanId: daySummariesByPlanId,
     cravingCatalogNames: await _cravingCatalogNames(ref),
     procrastinationCatalogNames: await _procrastinationCatalogNames(ref),
   );

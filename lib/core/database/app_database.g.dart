@@ -15698,6 +15698,1079 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $DayToDayTasksTable extends DayToDayTasks
+    with TableInfo<$DayToDayTasksTable, DayToDayTaskRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DayToDayTasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionDeltaJsonMeta =
+      const VerificationMeta('descriptionDeltaJson');
+  @override
+  late final GeneratedColumn<String> descriptionDeltaJson =
+      GeneratedColumn<String>(
+        'description_delta_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _whyDeltaJsonMeta = const VerificationMeta(
+    'whyDeltaJson',
+  );
+  @override
+  late final GeneratedColumn<String> whyDeltaJson = GeneratedColumn<String>(
+    'why_delta_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    descriptionDeltaJson,
+    whyDeltaJson,
+    isActive,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'day_to_day_tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DayToDayTaskRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description_delta_json')) {
+      context.handle(
+        _descriptionDeltaJsonMeta,
+        descriptionDeltaJson.isAcceptableOrUnknown(
+          data['description_delta_json']!,
+          _descriptionDeltaJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('why_delta_json')) {
+      context.handle(
+        _whyDeltaJsonMeta,
+        whyDeltaJson.isAcceptableOrUnknown(
+          data['why_delta_json']!,
+          _whyDeltaJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DayToDayTaskRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DayToDayTaskRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      descriptionDeltaJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_delta_json'],
+      ),
+      whyDeltaJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}why_delta_json'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $DayToDayTasksTable createAlias(String alias) {
+    return $DayToDayTasksTable(attachedDatabase, alias);
+  }
+}
+
+class DayToDayTaskRow extends DataClass implements Insertable<DayToDayTaskRow> {
+  final String id;
+  final String title;
+
+  /// Rich text description of the task (Quill Delta JSON).
+  final String? descriptionDeltaJson;
+
+  /// Rich text explaining why this task is set (Quill Delta JSON, optional).
+  final String? whyDeltaJson;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const DayToDayTaskRow({
+    required this.id,
+    required this.title,
+    this.descriptionDeltaJson,
+    this.whyDeltaJson,
+    required this.isActive,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || descriptionDeltaJson != null) {
+      map['description_delta_json'] = Variable<String>(descriptionDeltaJson);
+    }
+    if (!nullToAbsent || whyDeltaJson != null) {
+      map['why_delta_json'] = Variable<String>(whyDeltaJson);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  DayToDayTasksCompanion toCompanion(bool nullToAbsent) {
+    return DayToDayTasksCompanion(
+      id: Value(id),
+      title: Value(title),
+      descriptionDeltaJson: descriptionDeltaJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionDeltaJson),
+      whyDeltaJson: whyDeltaJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whyDeltaJson),
+      isActive: Value(isActive),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory DayToDayTaskRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DayToDayTaskRow(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      descriptionDeltaJson: serializer.fromJson<String?>(
+        json['descriptionDeltaJson'],
+      ),
+      whyDeltaJson: serializer.fromJson<String?>(json['whyDeltaJson']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'descriptionDeltaJson': serializer.toJson<String?>(descriptionDeltaJson),
+      'whyDeltaJson': serializer.toJson<String?>(whyDeltaJson),
+      'isActive': serializer.toJson<bool>(isActive),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  DayToDayTaskRow copyWith({
+    String? id,
+    String? title,
+    Value<String?> descriptionDeltaJson = const Value.absent(),
+    Value<String?> whyDeltaJson = const Value.absent(),
+    bool? isActive,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => DayToDayTaskRow(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    descriptionDeltaJson: descriptionDeltaJson.present
+        ? descriptionDeltaJson.value
+        : this.descriptionDeltaJson,
+    whyDeltaJson: whyDeltaJson.present ? whyDeltaJson.value : this.whyDeltaJson,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  DayToDayTaskRow copyWithCompanion(DayToDayTasksCompanion data) {
+    return DayToDayTaskRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      descriptionDeltaJson: data.descriptionDeltaJson.present
+          ? data.descriptionDeltaJson.value
+          : this.descriptionDeltaJson,
+      whyDeltaJson: data.whyDeltaJson.present
+          ? data.whyDeltaJson.value
+          : this.whyDeltaJson,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayToDayTaskRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('descriptionDeltaJson: $descriptionDeltaJson, ')
+          ..write('whyDeltaJson: $whyDeltaJson, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    descriptionDeltaJson,
+    whyDeltaJson,
+    isActive,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DayToDayTaskRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.descriptionDeltaJson == this.descriptionDeltaJson &&
+          other.whyDeltaJson == this.whyDeltaJson &&
+          other.isActive == this.isActive &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class DayToDayTasksCompanion extends UpdateCompanion<DayToDayTaskRow> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String?> descriptionDeltaJson;
+  final Value<String?> whyDeltaJson;
+  final Value<bool> isActive;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const DayToDayTasksCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.descriptionDeltaJson = const Value.absent(),
+    this.whyDeltaJson = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DayToDayTasksCompanion.insert({
+    required String id,
+    required String title,
+    this.descriptionDeltaJson = const Value.absent(),
+    this.whyDeltaJson = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DayToDayTaskRow> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? descriptionDeltaJson,
+    Expression<String>? whyDeltaJson,
+    Expression<bool>? isActive,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (descriptionDeltaJson != null)
+        'description_delta_json': descriptionDeltaJson,
+      if (whyDeltaJson != null) 'why_delta_json': whyDeltaJson,
+      if (isActive != null) 'is_active': isActive,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DayToDayTasksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String?>? descriptionDeltaJson,
+    Value<String?>? whyDeltaJson,
+    Value<bool>? isActive,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return DayToDayTasksCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      descriptionDeltaJson: descriptionDeltaJson ?? this.descriptionDeltaJson,
+      whyDeltaJson: whyDeltaJson ?? this.whyDeltaJson,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (descriptionDeltaJson.present) {
+      map['description_delta_json'] = Variable<String>(
+        descriptionDeltaJson.value,
+      );
+    }
+    if (whyDeltaJson.present) {
+      map['why_delta_json'] = Variable<String>(whyDeltaJson.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayToDayTasksCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('descriptionDeltaJson: $descriptionDeltaJson, ')
+          ..write('whyDeltaJson: $whyDeltaJson, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DayToDayTaskAssignmentsTable extends DayToDayTaskAssignments
+    with TableInfo<$DayToDayTaskAssignmentsTable, DayToDayTaskAssignmentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DayToDayTaskAssignmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayPlanIdMeta = const VerificationMeta(
+    'dayPlanId',
+  );
+  @override
+  late final GeneratedColumn<String> dayPlanId = GeneratedColumn<String>(
+    'day_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES day_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES day_to_day_tasks (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(DayToDayTaskStatusValues.pending),
+  );
+  static const VerificationMeta _justificationDeltaJsonMeta =
+      const VerificationMeta('justificationDeltaJson');
+  @override
+  late final GeneratedColumn<String> justificationDeltaJson =
+      GeneratedColumn<String>(
+        'justification_delta_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    dayPlanId,
+    taskId,
+    title,
+    status,
+    justificationDeltaJson,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'day_to_day_task_assignments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DayToDayTaskAssignmentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('day_plan_id')) {
+      context.handle(
+        _dayPlanIdMeta,
+        dayPlanId.isAcceptableOrUnknown(data['day_plan_id']!, _dayPlanIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayPlanIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('justification_delta_json')) {
+      context.handle(
+        _justificationDeltaJsonMeta,
+        justificationDeltaJson.isAcceptableOrUnknown(
+          data['justification_delta_json']!,
+          _justificationDeltaJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DayToDayTaskAssignmentRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DayToDayTaskAssignmentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      dayPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day_plan_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      justificationDeltaJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}justification_delta_json'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DayToDayTaskAssignmentsTable createAlias(String alias) {
+    return $DayToDayTaskAssignmentsTable(attachedDatabase, alias);
+  }
+}
+
+class DayToDayTaskAssignmentRow extends DataClass
+    implements Insertable<DayToDayTaskAssignmentRow> {
+  final String id;
+  final String dayPlanId;
+  final String? taskId;
+
+  /// Snapped copy of the title in case the parent template is deleted/renamed.
+  final String title;
+  final String status;
+  final String? justificationDeltaJson;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const DayToDayTaskAssignmentRow({
+    required this.id,
+    required this.dayPlanId,
+    this.taskId,
+    required this.title,
+    required this.status,
+    this.justificationDeltaJson,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['day_plan_id'] = Variable<String>(dayPlanId);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    map['title'] = Variable<String>(title);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || justificationDeltaJson != null) {
+      map['justification_delta_json'] = Variable<String>(
+        justificationDeltaJson,
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DayToDayTaskAssignmentsCompanion toCompanion(bool nullToAbsent) {
+    return DayToDayTaskAssignmentsCompanion(
+      id: Value(id),
+      dayPlanId: Value(dayPlanId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      title: Value(title),
+      status: Value(status),
+      justificationDeltaJson: justificationDeltaJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(justificationDeltaJson),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DayToDayTaskAssignmentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DayToDayTaskAssignmentRow(
+      id: serializer.fromJson<String>(json['id']),
+      dayPlanId: serializer.fromJson<String>(json['dayPlanId']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
+      title: serializer.fromJson<String>(json['title']),
+      status: serializer.fromJson<String>(json['status']),
+      justificationDeltaJson: serializer.fromJson<String?>(
+        json['justificationDeltaJson'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'dayPlanId': serializer.toJson<String>(dayPlanId),
+      'taskId': serializer.toJson<String?>(taskId),
+      'title': serializer.toJson<String>(title),
+      'status': serializer.toJson<String>(status),
+      'justificationDeltaJson': serializer.toJson<String?>(
+        justificationDeltaJson,
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DayToDayTaskAssignmentRow copyWith({
+    String? id,
+    String? dayPlanId,
+    Value<String?> taskId = const Value.absent(),
+    String? title,
+    String? status,
+    Value<String?> justificationDeltaJson = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => DayToDayTaskAssignmentRow(
+    id: id ?? this.id,
+    dayPlanId: dayPlanId ?? this.dayPlanId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    title: title ?? this.title,
+    status: status ?? this.status,
+    justificationDeltaJson: justificationDeltaJson.present
+        ? justificationDeltaJson.value
+        : this.justificationDeltaJson,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DayToDayTaskAssignmentRow copyWithCompanion(
+    DayToDayTaskAssignmentsCompanion data,
+  ) {
+    return DayToDayTaskAssignmentRow(
+      id: data.id.present ? data.id.value : this.id,
+      dayPlanId: data.dayPlanId.present ? data.dayPlanId.value : this.dayPlanId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      title: data.title.present ? data.title.value : this.title,
+      status: data.status.present ? data.status.value : this.status,
+      justificationDeltaJson: data.justificationDeltaJson.present
+          ? data.justificationDeltaJson.value
+          : this.justificationDeltaJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayToDayTaskAssignmentRow(')
+          ..write('id: $id, ')
+          ..write('dayPlanId: $dayPlanId, ')
+          ..write('taskId: $taskId, ')
+          ..write('title: $title, ')
+          ..write('status: $status, ')
+          ..write('justificationDeltaJson: $justificationDeltaJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    dayPlanId,
+    taskId,
+    title,
+    status,
+    justificationDeltaJson,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DayToDayTaskAssignmentRow &&
+          other.id == this.id &&
+          other.dayPlanId == this.dayPlanId &&
+          other.taskId == this.taskId &&
+          other.title == this.title &&
+          other.status == this.status &&
+          other.justificationDeltaJson == this.justificationDeltaJson &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DayToDayTaskAssignmentsCompanion
+    extends UpdateCompanion<DayToDayTaskAssignmentRow> {
+  final Value<String> id;
+  final Value<String> dayPlanId;
+  final Value<String?> taskId;
+  final Value<String> title;
+  final Value<String> status;
+  final Value<String?> justificationDeltaJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const DayToDayTaskAssignmentsCompanion({
+    this.id = const Value.absent(),
+    this.dayPlanId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.status = const Value.absent(),
+    this.justificationDeltaJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DayToDayTaskAssignmentsCompanion.insert({
+    required String id,
+    required String dayPlanId,
+    this.taskId = const Value.absent(),
+    required String title,
+    this.status = const Value.absent(),
+    this.justificationDeltaJson = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       dayPlanId = Value(dayPlanId),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DayToDayTaskAssignmentRow> custom({
+    Expression<String>? id,
+    Expression<String>? dayPlanId,
+    Expression<String>? taskId,
+    Expression<String>? title,
+    Expression<String>? status,
+    Expression<String>? justificationDeltaJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (dayPlanId != null) 'day_plan_id': dayPlanId,
+      if (taskId != null) 'task_id': taskId,
+      if (title != null) 'title': title,
+      if (status != null) 'status': status,
+      if (justificationDeltaJson != null)
+        'justification_delta_json': justificationDeltaJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DayToDayTaskAssignmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? dayPlanId,
+    Value<String?>? taskId,
+    Value<String>? title,
+    Value<String>? status,
+    Value<String?>? justificationDeltaJson,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return DayToDayTaskAssignmentsCompanion(
+      id: id ?? this.id,
+      dayPlanId: dayPlanId ?? this.dayPlanId,
+      taskId: taskId ?? this.taskId,
+      title: title ?? this.title,
+      status: status ?? this.status,
+      justificationDeltaJson:
+          justificationDeltaJson ?? this.justificationDeltaJson,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (dayPlanId.present) {
+      map['day_plan_id'] = Variable<String>(dayPlanId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (justificationDeltaJson.present) {
+      map['justification_delta_json'] = Variable<String>(
+        justificationDeltaJson.value,
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayToDayTaskAssignmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('dayPlanId: $dayPlanId, ')
+          ..write('taskId: $taskId, ')
+          ..write('title: $title, ')
+          ..write('status: $status, ')
+          ..write('justificationDeltaJson: $justificationDeltaJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -15724,6 +16797,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ReportsTable reports = $ReportsTable(this);
   late final $BackupHistoryTable backupHistory = $BackupHistoryTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $DayToDayTasksTable dayToDayTasks = $DayToDayTasksTable(this);
+  late final $DayToDayTaskAssignmentsTable dayToDayTaskAssignments =
+      $DayToDayTaskAssignmentsTable(this);
   late final GoalsDao goalsDao = GoalsDao(this as AppDatabase);
   late final RequirementsDao requirementsDao = RequirementsDao(
     this as AppDatabase,
@@ -15739,6 +16815,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final AttachmentsDao attachmentsDao = AttachmentsDao(
+    this as AppDatabase,
+  );
+  late final DayToDayTasksDao dayToDayTasksDao = DayToDayTasksDao(
     this as AppDatabase,
   );
   @override
@@ -15765,6 +16844,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     reports,
     backupHistory,
     appSettings,
+    dayToDayTasks,
+    dayToDayTaskAssignments,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -16019,6 +17100,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('reports', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'day_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('day_to_day_task_assignments', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'day_to_day_tasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('day_to_day_task_assignments', kind: UpdateKind.update),
+      ],
     ),
   ]);
 }
@@ -19005,6 +20104,34 @@ final class $$DayPlansTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $DayToDayTaskAssignmentsTable,
+    List<DayToDayTaskAssignmentRow>
+  >
+  _dayToDayTaskAssignmentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.dayToDayTaskAssignments,
+        aliasName: $_aliasNameGenerator(
+          db.dayPlans.id,
+          db.dayToDayTaskAssignments.dayPlanId,
+        ),
+      );
+
+  $$DayToDayTaskAssignmentsTableProcessedTableManager
+  get dayToDayTaskAssignmentsRefs {
+    final manager = $$DayToDayTaskAssignmentsTableTableManager(
+      $_db,
+      $_db.dayToDayTaskAssignments,
+    ).filter((f) => f.dayPlanId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _dayToDayTaskAssignmentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DayPlansTableFilterComposer
@@ -19249,6 +20376,32 @@ class $$DayPlansTableFilterComposer
               }) => $$ProcrastinationEventsTableFilterComposer(
                 $db: $db,
                 $table: $db.procrastinationEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> dayToDayTaskAssignmentsRefs(
+    Expression<bool> Function($$DayToDayTaskAssignmentsTableFilterComposer f) f,
+  ) {
+    final $$DayToDayTaskAssignmentsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.dayToDayTaskAssignments,
+          getReferencedColumn: (t) => t.dayPlanId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DayToDayTaskAssignmentsTableFilterComposer(
+                $db: $db,
+                $table: $db.dayToDayTaskAssignments,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -19570,6 +20723,33 @@ class $$DayPlansTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> dayToDayTaskAssignmentsRefs<T extends Object>(
+    Expression<T> Function($$DayToDayTaskAssignmentsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$DayToDayTaskAssignmentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.dayToDayTaskAssignments,
+          getReferencedColumn: (t) => t.dayPlanId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DayToDayTaskAssignmentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.dayToDayTaskAssignments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$DayPlansTableTableManager
@@ -19593,6 +20773,7 @@ class $$DayPlansTableTableManager
             bool cravingEventsRefs,
             bool procrastinationCyclesRefs,
             bool procrastinationEventsRefs,
+            bool dayToDayTaskAssignmentsRefs,
           })
         > {
   $$DayPlansTableTableManager(_$AppDatabase db, $DayPlansTable table)
@@ -19687,6 +20868,7 @@ class $$DayPlansTableTableManager
                 cravingEventsRefs = false,
                 procrastinationCyclesRefs = false,
                 procrastinationEventsRefs = false,
+                dayToDayTaskAssignmentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -19698,6 +20880,7 @@ class $$DayPlansTableTableManager
                     if (cravingEventsRefs) db.cravingEvents,
                     if (procrastinationCyclesRefs) db.procrastinationCycles,
                     if (procrastinationEventsRefs) db.procrastinationEvents,
+                    if (dayToDayTaskAssignmentsRefs) db.dayToDayTaskAssignments,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -19849,6 +21032,27 @@ class $$DayPlansTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (dayToDayTaskAssignmentsRefs)
+                        await $_getPrefetchedData<
+                          DayPlanRow,
+                          $DayPlansTable,
+                          DayToDayTaskAssignmentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DayPlansTableReferences
+                              ._dayToDayTaskAssignmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DayPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dayToDayTaskAssignmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.dayPlanId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -19877,6 +21081,7 @@ typedef $$DayPlansTableProcessedTableManager =
         bool cravingEventsRefs,
         bool procrastinationCyclesRefs,
         bool procrastinationEventsRefs,
+        bool dayToDayTaskAssignmentsRefs,
       })
     >;
 typedef $$DayTargetsTableCreateCompanionBuilder =
@@ -30486,6 +31691,884 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingRow,
       PrefetchHooks Function()
     >;
+typedef $$DayToDayTasksTableCreateCompanionBuilder =
+    DayToDayTasksCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> descriptionDeltaJson,
+      Value<String?> whyDeltaJson,
+      Value<bool> isActive,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$DayToDayTasksTableUpdateCompanionBuilder =
+    DayToDayTasksCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> descriptionDeltaJson,
+      Value<String?> whyDeltaJson,
+      Value<bool> isActive,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$DayToDayTasksTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $DayToDayTasksTable, DayToDayTaskRow> {
+  $$DayToDayTasksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $DayToDayTaskAssignmentsTable,
+    List<DayToDayTaskAssignmentRow>
+  >
+  _dayToDayTaskAssignmentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.dayToDayTaskAssignments,
+        aliasName: $_aliasNameGenerator(
+          db.dayToDayTasks.id,
+          db.dayToDayTaskAssignments.taskId,
+        ),
+      );
+
+  $$DayToDayTaskAssignmentsTableProcessedTableManager
+  get dayToDayTaskAssignmentsRefs {
+    final manager = $$DayToDayTaskAssignmentsTableTableManager(
+      $_db,
+      $_db.dayToDayTaskAssignments,
+    ).filter((f) => f.taskId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _dayToDayTaskAssignmentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DayToDayTasksTableFilterComposer
+    extends Composer<_$AppDatabase, $DayToDayTasksTable> {
+  $$DayToDayTasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descriptionDeltaJson => $composableBuilder(
+    column: $table.descriptionDeltaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get whyDeltaJson => $composableBuilder(
+    column: $table.whyDeltaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> dayToDayTaskAssignmentsRefs(
+    Expression<bool> Function($$DayToDayTaskAssignmentsTableFilterComposer f) f,
+  ) {
+    final $$DayToDayTaskAssignmentsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.dayToDayTaskAssignments,
+          getReferencedColumn: (t) => t.taskId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DayToDayTaskAssignmentsTableFilterComposer(
+                $db: $db,
+                $table: $db.dayToDayTaskAssignments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$DayToDayTasksTableOrderingComposer
+    extends Composer<_$AppDatabase, $DayToDayTasksTable> {
+  $$DayToDayTasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descriptionDeltaJson => $composableBuilder(
+    column: $table.descriptionDeltaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get whyDeltaJson => $composableBuilder(
+    column: $table.whyDeltaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DayToDayTasksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DayToDayTasksTable> {
+  $$DayToDayTasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionDeltaJson => $composableBuilder(
+    column: $table.descriptionDeltaJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get whyDeltaJson => $composableBuilder(
+    column: $table.whyDeltaJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> dayToDayTaskAssignmentsRefs<T extends Object>(
+    Expression<T> Function($$DayToDayTaskAssignmentsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$DayToDayTaskAssignmentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.dayToDayTaskAssignments,
+          getReferencedColumn: (t) => t.taskId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DayToDayTaskAssignmentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.dayToDayTaskAssignments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$DayToDayTasksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DayToDayTasksTable,
+          DayToDayTaskRow,
+          $$DayToDayTasksTableFilterComposer,
+          $$DayToDayTasksTableOrderingComposer,
+          $$DayToDayTasksTableAnnotationComposer,
+          $$DayToDayTasksTableCreateCompanionBuilder,
+          $$DayToDayTasksTableUpdateCompanionBuilder,
+          (DayToDayTaskRow, $$DayToDayTasksTableReferences),
+          DayToDayTaskRow,
+          PrefetchHooks Function({bool dayToDayTaskAssignmentsRefs})
+        > {
+  $$DayToDayTasksTableTableManager(_$AppDatabase db, $DayToDayTasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DayToDayTasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DayToDayTasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DayToDayTasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> descriptionDeltaJson = const Value.absent(),
+                Value<String?> whyDeltaJson = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DayToDayTasksCompanion(
+                id: id,
+                title: title,
+                descriptionDeltaJson: descriptionDeltaJson,
+                whyDeltaJson: whyDeltaJson,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                Value<String?> descriptionDeltaJson = const Value.absent(),
+                Value<String?> whyDeltaJson = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DayToDayTasksCompanion.insert(
+                id: id,
+                title: title,
+                descriptionDeltaJson: descriptionDeltaJson,
+                whyDeltaJson: whyDeltaJson,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DayToDayTasksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({dayToDayTaskAssignmentsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (dayToDayTaskAssignmentsRefs) db.dayToDayTaskAssignments,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (dayToDayTaskAssignmentsRefs)
+                    await $_getPrefetchedData<
+                      DayToDayTaskRow,
+                      $DayToDayTasksTable,
+                      DayToDayTaskAssignmentRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DayToDayTasksTableReferences
+                          ._dayToDayTaskAssignmentsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DayToDayTasksTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).dayToDayTaskAssignmentsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.taskId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DayToDayTasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DayToDayTasksTable,
+      DayToDayTaskRow,
+      $$DayToDayTasksTableFilterComposer,
+      $$DayToDayTasksTableOrderingComposer,
+      $$DayToDayTasksTableAnnotationComposer,
+      $$DayToDayTasksTableCreateCompanionBuilder,
+      $$DayToDayTasksTableUpdateCompanionBuilder,
+      (DayToDayTaskRow, $$DayToDayTasksTableReferences),
+      DayToDayTaskRow,
+      PrefetchHooks Function({bool dayToDayTaskAssignmentsRefs})
+    >;
+typedef $$DayToDayTaskAssignmentsTableCreateCompanionBuilder =
+    DayToDayTaskAssignmentsCompanion Function({
+      required String id,
+      required String dayPlanId,
+      Value<String?> taskId,
+      required String title,
+      Value<String> status,
+      Value<String?> justificationDeltaJson,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$DayToDayTaskAssignmentsTableUpdateCompanionBuilder =
+    DayToDayTaskAssignmentsCompanion Function({
+      Value<String> id,
+      Value<String> dayPlanId,
+      Value<String?> taskId,
+      Value<String> title,
+      Value<String> status,
+      Value<String?> justificationDeltaJson,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$DayToDayTaskAssignmentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DayToDayTaskAssignmentsTable,
+          DayToDayTaskAssignmentRow
+        > {
+  $$DayToDayTaskAssignmentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DayPlansTable _dayPlanIdTable(_$AppDatabase db) =>
+      db.dayPlans.createAlias(
+        $_aliasNameGenerator(
+          db.dayToDayTaskAssignments.dayPlanId,
+          db.dayPlans.id,
+        ),
+      );
+
+  $$DayPlansTableProcessedTableManager get dayPlanId {
+    final $_column = $_itemColumn<String>('day_plan_id')!;
+
+    final manager = $$DayPlansTableTableManager(
+      $_db,
+      $_db.dayPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dayPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DayToDayTasksTable _taskIdTable(_$AppDatabase db) =>
+      db.dayToDayTasks.createAlias(
+        $_aliasNameGenerator(
+          db.dayToDayTaskAssignments.taskId,
+          db.dayToDayTasks.id,
+        ),
+      );
+
+  $$DayToDayTasksTableProcessedTableManager? get taskId {
+    final $_column = $_itemColumn<String>('task_id');
+    if ($_column == null) return null;
+    final manager = $$DayToDayTasksTableTableManager(
+      $_db,
+      $_db.dayToDayTasks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_taskIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DayToDayTaskAssignmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $DayToDayTaskAssignmentsTable> {
+  $$DayToDayTaskAssignmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get justificationDeltaJson => $composableBuilder(
+    column: $table.justificationDeltaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DayPlansTableFilterComposer get dayPlanId {
+    final $$DayPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayPlanId,
+      referencedTable: $db.dayPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.dayPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayToDayTasksTableFilterComposer get taskId {
+    final $$DayToDayTasksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.taskId,
+      referencedTable: $db.dayToDayTasks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayToDayTasksTableFilterComposer(
+            $db: $db,
+            $table: $db.dayToDayTasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DayToDayTaskAssignmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DayToDayTaskAssignmentsTable> {
+  $$DayToDayTaskAssignmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get justificationDeltaJson => $composableBuilder(
+    column: $table.justificationDeltaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DayPlansTableOrderingComposer get dayPlanId {
+    final $$DayPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayPlanId,
+      referencedTable: $db.dayPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.dayPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayToDayTasksTableOrderingComposer get taskId {
+    final $$DayToDayTasksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.taskId,
+      referencedTable: $db.dayToDayTasks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayToDayTasksTableOrderingComposer(
+            $db: $db,
+            $table: $db.dayToDayTasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DayToDayTaskAssignmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DayToDayTaskAssignmentsTable> {
+  $$DayToDayTaskAssignmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get justificationDeltaJson => $composableBuilder(
+    column: $table.justificationDeltaJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DayPlansTableAnnotationComposer get dayPlanId {
+    final $$DayPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayPlanId,
+      referencedTable: $db.dayPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dayPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayToDayTasksTableAnnotationComposer get taskId {
+    final $$DayToDayTasksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.taskId,
+      referencedTable: $db.dayToDayTasks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayToDayTasksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dayToDayTasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DayToDayTaskAssignmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DayToDayTaskAssignmentsTable,
+          DayToDayTaskAssignmentRow,
+          $$DayToDayTaskAssignmentsTableFilterComposer,
+          $$DayToDayTaskAssignmentsTableOrderingComposer,
+          $$DayToDayTaskAssignmentsTableAnnotationComposer,
+          $$DayToDayTaskAssignmentsTableCreateCompanionBuilder,
+          $$DayToDayTaskAssignmentsTableUpdateCompanionBuilder,
+          (DayToDayTaskAssignmentRow, $$DayToDayTaskAssignmentsTableReferences),
+          DayToDayTaskAssignmentRow,
+          PrefetchHooks Function({bool dayPlanId, bool taskId})
+        > {
+  $$DayToDayTaskAssignmentsTableTableManager(
+    _$AppDatabase db,
+    $DayToDayTaskAssignmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DayToDayTaskAssignmentsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$DayToDayTaskAssignmentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DayToDayTaskAssignmentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> dayPlanId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> justificationDeltaJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DayToDayTaskAssignmentsCompanion(
+                id: id,
+                dayPlanId: dayPlanId,
+                taskId: taskId,
+                title: title,
+                status: status,
+                justificationDeltaJson: justificationDeltaJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String dayPlanId,
+                Value<String?> taskId = const Value.absent(),
+                required String title,
+                Value<String> status = const Value.absent(),
+                Value<String?> justificationDeltaJson = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DayToDayTaskAssignmentsCompanion.insert(
+                id: id,
+                dayPlanId: dayPlanId,
+                taskId: taskId,
+                title: title,
+                status: status,
+                justificationDeltaJson: justificationDeltaJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DayToDayTaskAssignmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({dayPlanId = false, taskId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (dayPlanId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.dayPlanId,
+                                referencedTable:
+                                    $$DayToDayTaskAssignmentsTableReferences
+                                        ._dayPlanIdTable(db),
+                                referencedColumn:
+                                    $$DayToDayTaskAssignmentsTableReferences
+                                        ._dayPlanIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (taskId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.taskId,
+                                referencedTable:
+                                    $$DayToDayTaskAssignmentsTableReferences
+                                        ._taskIdTable(db),
+                                referencedColumn:
+                                    $$DayToDayTaskAssignmentsTableReferences
+                                        ._taskIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DayToDayTaskAssignmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DayToDayTaskAssignmentsTable,
+      DayToDayTaskAssignmentRow,
+      $$DayToDayTaskAssignmentsTableFilterComposer,
+      $$DayToDayTaskAssignmentsTableOrderingComposer,
+      $$DayToDayTaskAssignmentsTableAnnotationComposer,
+      $$DayToDayTaskAssignmentsTableCreateCompanionBuilder,
+      $$DayToDayTaskAssignmentsTableUpdateCompanionBuilder,
+      (DayToDayTaskAssignmentRow, $$DayToDayTaskAssignmentsTableReferences),
+      DayToDayTaskAssignmentRow,
+      PrefetchHooks Function({bool dayPlanId, bool taskId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -30531,4 +32614,11 @@ class $AppDatabaseManager {
       $$BackupHistoryTableTableManager(_db, _db.backupHistory);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$DayToDayTasksTableTableManager get dayToDayTasks =>
+      $$DayToDayTasksTableTableManager(_db, _db.dayToDayTasks);
+  $$DayToDayTaskAssignmentsTableTableManager get dayToDayTaskAssignments =>
+      $$DayToDayTaskAssignmentsTableTableManager(
+        _db,
+        _db.dayToDayTaskAssignments,
+      );
 }

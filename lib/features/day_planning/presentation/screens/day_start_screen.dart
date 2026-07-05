@@ -1,17 +1,14 @@
 /// Day start flow (plan section 7.6, "Day start flow"):
-/// 1. Choose day type.
-/// 2. Select goal(s) and/or requirement(s).
+/// 1. Choose day mode (Single Goal vs Multi Goal).
+/// 2. Select goal(s) and drill down into requirements.
 /// 3. Define planned work minutes per target.
-/// 4. Define the three must-do commitments.
-/// 5. Confirm.
-///
-/// Simplification (documented in docs/local/module_docs/day_planning.md):
-/// requirement-based day types first pick one goal, then one or more of
-/// that goal's requirements, rather than allowing requirements to be
-/// picked across multiple goals in a single day.
+/// 4. Select/create day-to-day habitual tasks.
+/// 5. Define must-do commitments.
+/// 6. Confirm and submit.
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,8 +20,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/basirah_button.dart';
+import '../../../../core/widgets/basirah_rich_text_editor.dart';
 import '../../../../core/widgets/basirah_text_field.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../day_to_day_tasks/domain/entities/day_to_day_task.dart';
+import '../../../day_to_day_tasks/presentation/controllers/day_to_day_tasks_providers.dart';
 import '../../../goals/domain/entities/goal.dart';
 import '../../../goals/presentation/controllers/goals_providers.dart';
 import '../../../requirements/domain/entities/requirement.dart';
@@ -42,7 +42,7 @@ class DayStartScreen extends ConsumerStatefulWidget {
 
 class _CommitmentInput {
   final TextEditingController titleController = TextEditingController();
-  final TextEditingController detailsController = TextEditingController();
+  final QuillController detailsController = QuillController.basic();
   String? linkedGoalId;
   String? linkedRequirementId;
 
@@ -52,15 +52,37 @@ class _CommitmentInput {
   }
 }
 
+class _TargetItem {
+  const _TargetItem({this.goalId, this.requirementId});
+
+  final String? goalId;
+  final String? requirementId;
+
+  String get key => requirementId != null ? 'req:$requirementId' : 'goal:$goalId';
+}
+
 class _DayStartScreenState extends ConsumerState<DayStartScreen> {
   final PageController _pageController = PageController();
   int _pageIndex = 0;
-  static const int _pageCount = 4;
+  static const int _pageCount = 5;
 
-  DayType _dayType = DayType.singleGoal;
-  final Set<String> _selectedGoalIds = <String>{};
-  String? _requirementSourceGoalId;
-  final Set<String> _selectedRequirementIds = <String>{};
+  bool _isSingleGoalFlow = true;
+
+  // Single Goal Selection State
+  String? _singleGoalId;
+  bool _singleGoalFocusReqs = false;
+  bool _singleGoalAllowMultiReqs = false;
+  final Set<String> _singleGoalReqIds = <String>{};
+
+  // Multi Goal Selection State
+  final Set<String> _selectedMultiGoalIds = <String>{};
+  final Map<String, bool> _multiGoalFocusReqs = <String, bool>{};
+  final Map<String, bool> _multiGoalAllowMultiReqs = <String, bool>{};
+  final Map<String, Set<String>> _multiGoalReqIds = <String, Set<String>>{};
+
+  // Day-to-Day Tasks Selection State
+  final Set<String> _selectedDayToDayTaskIds = <String>{};
+
   final Map<String, TextEditingController> _plannedMinutesControllers =
       <String, TextEditingController>{};
   String _defaultPlannedMinutesText = '60';
@@ -71,20 +93,13 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadDefaults());
   }
 
-  /// Pre-fills the day type and planned-minutes fields from Settings'
-  /// "Day planning" defaults (plan section 7.14), if the user has set any.
   Future<void> _loadDefaults() async {
     final dao = ref.read(appSettingsDaoProvider);
-    final String? dayTypeName = await dao.getValue(AppSettingsKeys.defaultDayType);
     final String? minMinutesText = await dao.getValue(AppSettingsKeys.defaultMinimumWorkMinutes);
     if (!mounted) {
       return;
     }
     setState(() {
-      _dayType = DayType.values.firstWhere(
-        (DayType type) => type.name == dayTypeName,
-        orElse: () => DayType.singleGoal,
-      );
       _defaultPlannedMinutesText = minMinutesText ?? '60';
     });
   }
@@ -108,12 +123,34 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
     super.dispose();
   }
 
-  bool get _isRequirementBased =>
-      _dayType == DayType.singleRequirement || _dayType == DayType.multiRequirement;
-
-  List<String> get _targetKeys => _isRequirementBased
-      ? _selectedRequirementIds.map((String id) => 'req:$id').toList()
-      : _selectedGoalIds.map((String id) => 'goal:$id').toList();
+  List<_TargetItem> get _selectedTargets {
+    final List<_TargetItem> items = <_TargetItem>[];
+    if (_isSingleGoalFlow) {
+      final String? gId = _singleGoalId;
+      if (gId != null) {
+        if (_singleGoalFocusReqs) {
+          for (final String reqId in _singleGoalReqIds) {
+            items.add(_TargetItem(goalId: gId, requirementId: reqId));
+          }
+        } else {
+          items.add(_TargetItem(goalId: gId));
+        }
+      }
+    } else {
+      for (final String gId in _selectedMultiGoalIds) {
+        final bool focusReqs = _multiGoalFocusReqs[gId] ?? false;
+        if (focusReqs) {
+          final Set<String> reqIds = _multiGoalReqIds[gId] ?? <String>{};
+          for (final String reqId in reqIds) {
+            items.add(_TargetItem(goalId: gId, requirementId: reqId));
+          }
+        } else {
+          items.add(_TargetItem(goalId: gId));
+        }
+      }
+    }
+    return items;
+  }
 
   TextEditingController _plannedController(String key) {
     return _plannedMinutesControllers.putIfAbsent(
@@ -127,10 +164,12 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
       case 0:
         return true;
       case 1:
-        return _isRequirementBased ? _selectedRequirementIds.isNotEmpty : _selectedGoalIds.isNotEmpty;
+        return _selectedTargets.isNotEmpty;
       case 2:
         return true;
       case 3:
+        return true;
+      case 4:
         return _commitments.any((c) => c.titleController.text.trim().isNotEmpty);
       default:
         return true;
@@ -140,7 +179,7 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
   void _next() {
     if (!_canGoNext()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please complete this step first.')),
+        const SnackBar(content: Text('Please select at least one goal or requirement.')),
       );
       return;
     }
@@ -162,35 +201,51 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
   Future<void> _submit() async {
     setState(() => _submitting = true);
 
-    final List<TargetSelection> targets = _isRequirementBased
-        ? _selectedRequirementIds
-            .map((String id) => TargetSelection(
-                  requirementId: id,
-                  plannedMinutes: int.tryParse(_plannedController('req:$id').text.trim()),
-                ))
-            .toList()
-        : _selectedGoalIds
-            .map((String id) => TargetSelection(
-                  goalId: id,
-                  plannedMinutes: int.tryParse(_plannedController('goal:$id').text.trim()),
-                ))
-            .toList();
+    final List<TargetSelection> targets = _selectedTargets
+        .map((_TargetItem item) => TargetSelection(
+              goalId: item.goalId,
+              requirementId: item.requirementId,
+              plannedMinutes: int.tryParse(_plannedController(item.key).text.trim()),
+            ))
+        .toList();
 
     final List<CommitmentDraft> commitments = _commitments
         .where((c) => c.titleController.text.trim().isNotEmpty)
         .map((c) => CommitmentDraft(
               title: c.titleController.text,
-              details: c.detailsController.text.trim().isEmpty ? null : c.detailsController.text,
+              details: BasirahRichTextEditor.encodeController(c.detailsController),
               linkedGoalId: c.linkedGoalId,
               linkedRequirementId: c.linkedRequirementId,
             ))
         .toList();
 
+    // Load selected Day-to-Day Tasks
+    final List<DayToDayTask> activeTasks =
+        await ref.read(dayToDayTasksRepositoryProvider).getActiveTasks();
+    final List<DayToDayTask> selectedTasks = activeTasks
+        .where((DayToDayTask t) => _selectedDayToDayTaskIds.contains(t.id))
+        .toList();
+
+    // Map Resolved DayType
+    DayType resolvedDayType;
+    if (_isSingleGoalFlow) {
+      if (_singleGoalFocusReqs) {
+        resolvedDayType = _singleGoalAllowMultiReqs
+            ? DayType.multiRequirement
+            : DayType.singleRequirement;
+      } else {
+        resolvedDayType = DayType.singleGoal;
+      }
+    } else {
+      resolvedDayType = DayType.multiGoal;
+    }
+
     final Result<DayPlan> result = await ref.read(startDayUseCaseProvider)(
       localDate: DateTime.now(),
-      dayType: _dayType,
+      dayType: resolvedDayType,
       targets: targets,
       commitments: commitments,
+      dayToDayTasks: selectedTasks,
     );
 
     if (!mounted) {
@@ -206,8 +261,112 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
     );
   }
 
+  Future<void> _showCreateTaskDialog() async {
+    final TextEditingController titleController = TextEditingController();
+    final QuillController descriptionController = QuillController.basic();
+    final QuillController whyController = QuillController.basic();
+
+    final bool? result = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('New day-to-day task'),
+          content: SingleChildScrollView(
+            child: SizedBox(
+              width: 450,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  BasirahTextField(
+                    label: 'Title',
+                    controller: titleController,
+                    autofocus: true,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BasirahRichTextEditor(
+                    controller: descriptionController,
+                    label: 'Description',
+                    placeholder: 'What is this task about...',
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BasirahRichTextEditor(
+                    controller: whyController,
+                    label: 'Why this task (optional)',
+                    placeholder: 'Reason for this daily routine...',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Create'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result == true) {
+      final String title = titleController.text.trim();
+      if (title.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Title cannot be empty.')),
+          );
+        }
+        return;
+      }
+      final String? descJson = BasirahRichTextEditor.encodeController(descriptionController);
+      final String? whyJson = BasirahRichTextEditor.encodeController(whyController);
+
+      final Result<DayToDayTask> createResult = await ref.read(createDayToDayTaskUseCaseProvider)(
+        title: title,
+        description: descJson,
+        why: whyJson,
+      );
+
+      createResult.when(
+        success: (DayToDayTask task) {
+          setState(() {
+            _selectedDayToDayTaskIds.add(task.id);
+          });
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Task "${task.title}" created successfully.')),
+            );
+          }
+        },
+        failure: (failure) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(failure.message)),
+            );
+          }
+        },
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Prefill default goal if null synchronously during build
+    final AsyncValue<List<Goal>> goalsAsync = ref.watch(allGoalsProvider);
+    final List<Goal> activeGoals = goalsAsync.value
+            ?.where((Goal g) => g.status != GoalStatus.completed && g.status != GoalStatus.abandoned)
+            .toList() ??
+        const <Goal>[];
+    if (_singleGoalId == null && activeGoals.isNotEmpty) {
+      _singleGoalId = activeGoals.first.id;
+    }
+
+    final List<_TargetItem> currentTargets = _selectedTargets;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -229,31 +388,40 @@ class _DayStartScreenState extends ConsumerState<DayStartScreen> {
               onPageChanged: (int index) => setState(() => _pageIndex = index),
               children: <Widget>[
                 _DayTypeStep(
-                  selected: _dayType,
-                  onChanged: (DayType type) => setState(() {
-                    _dayType = type;
-                    _selectedGoalIds.clear();
-                    _selectedRequirementIds.clear();
-                    _requirementSourceGoalId = null;
+                  isSingleGoal: _isSingleGoalFlow,
+                  onChanged: (bool isSingle) => setState(() {
+                    _isSingleGoalFlow = isSingle;
                   }),
                 ),
                 _TargetSelectionStep(
-                  dayType: _dayType,
-                  selectedGoalIds: _selectedGoalIds,
-                  requirementSourceGoalId: _requirementSourceGoalId,
-                  selectedRequirementIds: _selectedRequirementIds,
-                  onGoalsChanged: () => setState(() {}),
-                  onRequirementSourceGoalChanged: (String? goalId) => setState(() {
-                    _requirementSourceGoalId = goalId;
-                    _selectedRequirementIds.clear();
+                  isSingleGoalFlow: _isSingleGoalFlow,
+                  singleGoalId: _singleGoalId,
+                  singleGoalFocusReqs: _singleGoalFocusReqs,
+                  singleGoalAllowMultiReqs: _singleGoalAllowMultiReqs,
+                  singleGoalReqIds: _singleGoalReqIds,
+                  selectedMultiGoalIds: _selectedMultiGoalIds,
+                  multiGoalFocusReqs: _multiGoalFocusReqs,
+                  multiGoalAllowMultiReqs: _multiGoalAllowMultiReqs,
+                  multiGoalReqIds: _multiGoalReqIds,
+                  onChanged: () => setState(() {}),
+                  onGoalSelected: (String goalId) => setState(() {
+                    _singleGoalId = goalId;
+                    _singleGoalReqIds.clear();
                   }),
                 ),
                 _PlannedMinutesStep(
-                  targetKeys: _targetKeys,
-                  isRequirementBased: _isRequirementBased,
+                  targets: currentTargets,
                   controllerFor: _plannedController,
                 ),
-                _CommitmentsStep(commitments: _commitments, targetKeys: _targetKeys),
+                _DayToDayTasksStep(
+                  selectedTaskIds: _selectedDayToDayTaskIds,
+                  onChanged: () => setState(() {}),
+                  onCreateNewTask: _showCreateTaskDialog,
+                ),
+                _CommitmentsStep(
+                  commitments: _commitments,
+                  targets: currentTargets,
+                ),
               ],
             ),
           ),
@@ -299,10 +467,10 @@ class _StepDots extends StatelessWidget {
 }
 
 class _DayTypeStep extends StatelessWidget {
-  const _DayTypeStep({required this.selected, required this.onChanged});
+  const _DayTypeStep({required this.isSingleGoal, required this.onChanged});
 
-  final DayType selected;
-  final ValueChanged<DayType> onChanged;
+  final bool isSingleGoal;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -316,52 +484,63 @@ class _DayTypeStep extends StatelessWidget {
           style: AppTypography.subtitle,
         ),
         const SizedBox(height: AppSpacing.lg),
-        ...DayType.values.map((DayType type) => RadioListTile<DayType>(
-              contentPadding: EdgeInsets.zero,
-              title: Text(_label(type)),
-              value: type,
-              // ignore: deprecated_member_use
-              groupValue: selected,
-              // ignore: deprecated_member_use
-              onChanged: (DayType? value) {
-                if (value != null) {
-                  onChanged(value);
-                }
-              },
-            )),
+        RadioListTile<bool>(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Focus on a single goal'),
+          subtitle: const Text('Dedicate your day entirely to one primary pursuit.'),
+          value: true,
+          groupValue: isSingleGoal,
+          onChanged: (bool? val) {
+            if (val != null) {
+              onChanged(val);
+            }
+          },
+        ),
+        RadioListTile<bool>(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Work across multiple goals'),
+          subtitle: const Text('Balance progress on multiple active objectives.'),
+          value: false,
+          groupValue: isSingleGoal,
+          onChanged: (bool? val) {
+            if (val != null) {
+              onChanged(val);
+            }
+          },
+        ),
       ],
     );
   }
-
-  String _label(DayType type) => switch (type) {
-        DayType.singleGoal => 'Focus on a single goal',
-        DayType.multiGoal => 'Work across multiple goals',
-        DayType.singleRequirement => 'Focus on a single requirement',
-        DayType.multiRequirement => 'Work across multiple requirements',
-      };
 }
 
 class _TargetSelectionStep extends ConsumerWidget {
   const _TargetSelectionStep({
-    required this.dayType,
-    required this.selectedGoalIds,
-    required this.requirementSourceGoalId,
-    required this.selectedRequirementIds,
-    required this.onGoalsChanged,
-    required this.onRequirementSourceGoalChanged,
+    required this.isSingleGoalFlow,
+    required this.singleGoalId,
+    required this.singleGoalFocusReqs,
+    required this.singleGoalAllowMultiReqs,
+    required this.singleGoalReqIds,
+    required this.selectedMultiGoalIds,
+    required this.multiGoalFocusReqs,
+    required this.multiGoalAllowMultiReqs,
+    required this.multiGoalReqIds,
+    required this.onChanged,
+    required this.onGoalSelected,
   });
 
-  final DayType dayType;
-  final Set<String> selectedGoalIds;
-  final String? requirementSourceGoalId;
-  final Set<String> selectedRequirementIds;
-  final VoidCallback onGoalsChanged;
-  final ValueChanged<String?> onRequirementSourceGoalChanged;
+  final bool isSingleGoalFlow;
+  final String? singleGoalId;
+  final bool singleGoalFocusReqs;
+  final bool singleGoalAllowMultiReqs;
+  final Set<String> singleGoalReqIds;
 
-  bool get _isRequirementBased =>
-      dayType == DayType.singleRequirement || dayType == DayType.multiRequirement;
+  final Set<String> selectedMultiGoalIds;
+  final Map<String, bool> multiGoalFocusReqs;
+  final Map<String, bool> multiGoalAllowMultiReqs;
+  final Map<String, Set<String>> multiGoalReqIds;
 
-  bool get _isSingle => dayType == DayType.singleGoal || dayType == DayType.singleRequirement;
+  final VoidCallback onChanged;
+  final ValueChanged<String> onGoalSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -371,111 +550,241 @@ class _TargetSelectionStep extends ConsumerWidget {
       loading: () => const LoadingView(),
       error: (Object error, StackTrace stackTrace) => Center(child: Text('Error: $error')),
       data: (List<Goal> goals) {
-        final List<Goal> activeGoals =
-            goals.where((Goal g) => g.status != GoalStatus.completed && g.status != GoalStatus.abandoned).toList();
+        final List<Goal> activeGoals = goals
+            .where((Goal g) => g.status != GoalStatus.completed && g.status != GoalStatus.abandoned)
+            .toList();
 
         if (activeGoals.isEmpty) {
           return const Center(child: Text('Create a goal first to start a day.'));
         }
 
-        if (!_isRequirementBased) {
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: <Widget>[
-              const Text('Which goal(s) will you work on?', style: AppTypography.headlineMedium),
-              const SizedBox(height: AppSpacing.lg),
-              ...activeGoals.map((Goal goal) => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(goal.title),
-                    value: selectedGoalIds.contains(goal.id),
-                    onChanged: (bool? checked) {
-                      if (_isSingle) {
-                        selectedGoalIds.clear();
-                      }
-                      if (checked == true) {
-                        selectedGoalIds.add(goal.id);
-                      } else {
-                        selectedGoalIds.remove(goal.id);
-                      }
-                      onGoalsChanged();
-                    },
-                  )),
-            ],
-          );
+        if (isSingleGoalFlow) {
+          return _buildSingleGoalSelection(context, ref, activeGoals);
+        } else {
+          return _buildMultiGoalSelection(context, ref, activeGoals);
         }
-
-        return ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: <Widget>[
-            const Text('Which goal are these requirements from?', style: AppTypography.headlineMedium),
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              initialValue: requirementSourceGoalId,
-              decoration: const InputDecoration(labelText: 'Goal'),
-              items: activeGoals
-                  .map((Goal g) => DropdownMenuItem<String>(value: g.id, child: Text(g.title)))
-                  .toList(),
-              onChanged: onRequirementSourceGoalChanged,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (requirementSourceGoalId != null)
-              _RequirementPicker(
-                goalId: requirementSourceGoalId!,
-                allowMultiple: dayType == DayType.multiRequirement,
-                selectedRequirementIds: selectedRequirementIds,
-                onChanged: onGoalsChanged,
-              ),
-          ],
-        );
       },
+    );
+  }
+
+  Widget _buildSingleGoalSelection(BuildContext context, WidgetRef ref, List<Goal> activeGoals) {
+    final String? currentGoalId = singleGoalId;
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: <Widget>[
+        const Text('Which goal will you work on?', style: AppTypography.headlineMedium),
+        const SizedBox(height: AppSpacing.md),
+        DropdownButtonFormField<String>(
+          value: currentGoalId,
+          decoration: const InputDecoration(labelText: 'Select Goal'),
+          items: activeGoals
+              .map((Goal g) => DropdownMenuItem<String>(value: g.id, child: Text(g.title)))
+              .toList(),
+          onChanged: (String? val) {
+            if (val != null) {
+              onGoalSelected(val);
+            }
+          },
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (currentGoalId != null)
+          _GoalRequirementsConfigurator(
+            goalId: currentGoalId,
+            focusReqs: singleGoalFocusReqs,
+            allowMultiReqs: singleGoalAllowMultiReqs,
+            selectedReqIds: singleGoalReqIds,
+            onFocusReqsChanged: (bool val) {
+              singleGoalReqIds.clear();
+              onChanged();
+            },
+            onAllowMultiReqsChanged: (bool val) {
+              singleGoalReqIds.clear();
+              onChanged();
+            },
+            onReqSelectionChanged: onChanged,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildMultiGoalSelection(BuildContext context, WidgetRef ref, List<Goal> activeGoals) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: <Widget>[
+        const Text('Which goals will you work on?', style: AppTypography.headlineMedium),
+        const SizedBox(height: AppSpacing.sm),
+        const Text('Select all goals you will progress today.', style: AppTypography.subtitle),
+        const SizedBox(height: AppSpacing.md),
+        ...activeGoals.map((Goal goal) {
+          final bool isSelected = selectedMultiGoalIds.contains(goal.id);
+          return Card(
+            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(goal.title, style: AppTypography.titleMedium),
+                    value: isSelected,
+                    onChanged: (bool? checked) {
+                      if (checked == true) {
+                        selectedMultiGoalIds.add(goal.id);
+                      } else {
+                        selectedMultiGoalIds.remove(goal.id);
+                        multiGoalFocusReqs.remove(goal.id);
+                        multiGoalAllowMultiReqs.remove(goal.id);
+                        multiGoalReqIds.remove(goal.id);
+                      }
+                      onChanged();
+                    },
+                  ),
+                  if (isSelected) ...<Widget>[
+                    const Divider(),
+                    _GoalRequirementsConfigurator(
+                      goalId: goal.id,
+                      focusReqs: multiGoalFocusReqs[goal.id] ?? false,
+                      allowMultiReqs: multiGoalAllowMultiReqs[goal.id] ?? false,
+                      selectedReqIds: multiGoalReqIds.putIfAbsent(goal.id, () => <String>{}),
+                      onFocusReqsChanged: (bool val) {
+                        multiGoalFocusReqs[goal.id] = val;
+                        multiGoalReqIds[goal.id]?.clear();
+                        onChanged();
+                      },
+                      onAllowMultiReqsChanged: (bool val) {
+                        multiGoalAllowMultiReqs[goal.id] = val;
+                        multiGoalReqIds[goal.id]?.clear();
+                        onChanged();
+                      },
+                      onReqSelectionChanged: onChanged,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
     );
   }
 }
 
-class _RequirementPicker extends ConsumerWidget {
-  const _RequirementPicker({
+class _GoalRequirementsConfigurator extends ConsumerWidget {
+  const _GoalRequirementsConfigurator({
     required this.goalId,
-    required this.allowMultiple,
-    required this.selectedRequirementIds,
-    required this.onChanged,
+    required this.focusReqs,
+    required this.allowMultiReqs,
+    required this.selectedReqIds,
+    required this.onFocusReqsChanged,
+    required this.onAllowMultiReqsChanged,
+    required this.onReqSelectionChanged,
   });
 
   final String goalId;
-  final bool allowMultiple;
-  final Set<String> selectedRequirementIds;
-  final VoidCallback onChanged;
+  final bool focusReqs;
+  final bool allowMultiReqs;
+  final Set<String> selectedReqIds;
+  final ValueChanged<bool> onFocusReqsChanged;
+  final ValueChanged<bool> onAllowMultiReqsChanged;
+  final VoidCallback onReqSelectionChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<Requirement>> requirementsAsync =
-        ref.watch(requirementsForGoalProvider(goalId));
+    final AsyncValue<List<Requirement>> requirementsAsync = ref.watch(requirementsForGoalProvider(goalId));
 
     return requirementsAsync.when(
       loading: () => const LoadingView(),
-      error: (Object error, StackTrace stackTrace) => Text('Error: $error'),
+      error: (err, stack) => Text('Error: $err'),
       data: (List<Requirement> requirements) {
         if (requirements.isEmpty) {
-          return const Text('This goal has no requirements yet.');
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Text(
+              'This goal has no requirements yet. You will focus on the goal itself.',
+              style: AppTypography.subtitle,
+            ),
+          );
         }
+
         return Column(
-          children: requirements
-              .map((Requirement r) => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(r.title),
-                    value: selectedRequirementIds.contains(r.id),
-                    onChanged: (bool? checked) {
-                      if (!allowMultiple) {
-                        selectedRequirementIds.clear();
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                const Text('Work target: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(width: AppSpacing.sm),
+                ChoiceChip(
+                  label: const Text('Goal directly'),
+                  selected: !focusReqs,
+                  onSelected: (bool selected) {
+                    if (selected) {
+                      onFocusReqsChanged(false);
+                    }
+                  },
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                ChoiceChip(
+                  label: const Text('Specific requirements'),
+                  selected: focusReqs,
+                  onSelected: (bool selected) {
+                    if (selected) {
+                      onFocusReqsChanged(true);
+                    }
+                  },
+                ),
+              ],
+            ),
+            if (focusReqs) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: <Widget>[
+                  const Text('Select: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: const Text('Single requirement'),
+                    selected: !allowMultiReqs,
+                    onSelected: (bool selected) {
+                      if (selected) {
+                        onAllowMultiReqsChanged(false);
                       }
-                      if (checked == true) {
-                        selectedRequirementIds.add(r.id);
-                      } else {
-                        selectedRequirementIds.remove(r.id);
-                      }
-                      onChanged();
                     },
-                  ))
-              .toList(),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: const Text('Multiple requirements'),
+                    selected: allowMultiReqs,
+                    onSelected: (bool selected) {
+                      if (selected) {
+                        onAllowMultiReqsChanged(true);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ...requirements.map((Requirement r) {
+                final bool isChecked = selectedReqIds.contains(r.id);
+                return CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(r.title),
+                  value: isChecked,
+                  onChanged: (bool? checked) {
+                    if (!allowMultiReqs) {
+                      selectedReqIds.clear();
+                    }
+                    if (checked == true) {
+                      selectedReqIds.add(r.id);
+                    } else {
+                      selectedReqIds.remove(r.id);
+                    }
+                    onReqSelectionChanged();
+                  },
+                );
+              }),
+            ],
+          ],
         );
       },
     );
@@ -484,13 +793,11 @@ class _RequirementPicker extends ConsumerWidget {
 
 class _PlannedMinutesStep extends StatelessWidget {
   const _PlannedMinutesStep({
-    required this.targetKeys,
-    required this.isRequirementBased,
+    required this.targets,
     required this.controllerFor,
   });
 
-  final List<String> targetKeys;
-  final bool isRequirementBased;
+  final List<_TargetItem> targets;
   final TextEditingController Function(String key) controllerFor;
 
   @override
@@ -502,31 +809,127 @@ class _PlannedMinutesStep extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         const Text('You can adjust this later during end-of-day review.', style: AppTypography.subtitle),
         const SizedBox(height: AppSpacing.lg),
-        if (targetKeys.isEmpty) const Text('No targets selected yet.'),
-        ...targetKeys.map((String key) {
-          final String id = key.split(':').last;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: BasirahTextField(
-              label: isRequirementBased ? 'Minutes for requirement $id' : 'Minutes for goal $id',
-              controller: controllerFor(key),
-              keyboardType: TextInputType.number,
-            ),
-          );
-        }),
+        if (targets.isEmpty) const Text('No targets selected yet.'),
+        ...targets.map((_TargetItem item) => _PlannedMinutesInput(
+              item: item,
+              controller: controllerFor(item.key),
+            )),
       ],
     );
   }
 }
 
-class _CommitmentsStep extends StatelessWidget {
-  const _CommitmentsStep({required this.commitments, required this.targetKeys});
+class _PlannedMinutesInput extends ConsumerWidget {
+  const _PlannedMinutesInput({
+    required this.item,
+    required this.controller,
+  });
 
-  final List<_CommitmentInput> commitments;
-  final List<String> targetKeys;
+  final _TargetItem item;
+  final TextEditingController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    String title = 'Untitled target';
+    if (item.requirementId != null) {
+      final req = ref.watch(requirementByIdProvider(item.requirementId!)).value;
+      final goal = item.goalId != null ? ref.watch(goalByIdProvider(item.goalId!)).value : null;
+      title = req != null ? (goal != null ? '${req.title} (${goal.title})' : req.title) : title;
+    } else if (item.goalId != null) {
+      final goal = ref.watch(goalByIdProvider(item.goalId!)).value;
+      title = goal?.title ?? title;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: BasirahTextField(
+        label: 'Planned minutes for $title',
+        controller: controller,
+        keyboardType: TextInputType.number,
+      ),
+    );
+  }
+}
+
+class _DayToDayTasksStep extends ConsumerWidget {
+  const _DayToDayTasksStep({
+    required this.selectedTaskIds,
+    required this.onChanged,
+    required this.onCreateNewTask,
+  });
+
+  final Set<String> selectedTaskIds;
+  final VoidCallback onChanged;
+  final VoidCallback onCreateNewTask;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activeTasksAsync = ref.watch(activeDayToDayTasksProvider);
+
+    return activeTasksAsync.when(
+      loading: () => const LoadingView(),
+      error: (err, stack) => Center(child: Text('Error: $err')),
+      data: (tasks) {
+        return ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: <Widget>[
+            const Text('Day-to-day habitual tasks', style: AppTypography.headlineMedium),
+            const SizedBox(height: AppSpacing.sm),
+            const Text(
+              'Select which habitual or routine tasks you will track today.',
+              style: AppTypography.subtitle,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.add),
+                label: const Text('Create new task template'),
+                onPressed: onCreateNewTask,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (tasks.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                child: Text('No active habitual tasks found. Create one above to get started.'),
+              ),
+            ...tasks.map((task) {
+              final description = task.description;
+              final cleanDescription = description != null && description.trim().isNotEmpty
+                  ? (description.startsWith('[') ? 'Rich text content' : description)
+                  : 'No description';
+
+              return CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(task.title),
+                subtitle: Text(cleanDescription, maxLines: 1, overflow: TextOverflow.ellipsis),
+                value: selectedTaskIds.contains(task.id),
+                onChanged: (bool? checked) {
+                  if (checked == true) {
+                    selectedTaskIds.add(task.id);
+                  } else {
+                    selectedTaskIds.remove(task.id);
+                  }
+                  onChanged();
+                },
+              );
+            }),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CommitmentsStep extends ConsumerWidget {
+  const _CommitmentsStep({required this.commitments, required this.targets});
+
+  final List<_CommitmentInput> commitments;
+  final List<_TargetItem> targets;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: <Widget>[
@@ -542,10 +945,11 @@ class _CommitmentsStep extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           BasirahTextField(label: 'Title', controller: commitments[i].titleController),
           const SizedBox(height: AppSpacing.sm),
-          BasirahTextField(
+          BasirahRichTextEditor(
             label: 'Details (optional)',
             controller: commitments[i].detailsController,
-            maxLines: 2,
+            placeholder: 'Add details about this commitment...',
+            maxHeight: 120,
           ),
           const SizedBox(height: AppSpacing.lg),
         ],

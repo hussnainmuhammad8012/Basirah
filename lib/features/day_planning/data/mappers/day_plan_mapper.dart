@@ -21,7 +21,7 @@ abstract final class DayPlanMapper {
       plannedEndAt: row.plannedEndAt,
       endOfDayAt: row.endOfDayAt,
       status: _parseStatus(row.status),
-      summary: DeltaTextCodec.decodeToPlainText(row.summaryDeltaJson),
+      summary: row.summaryDeltaJson,
       reflection: DeltaTextCodec.decodeToPlainText(row.reflectionDeltaJson),
       tomorrowRisk: DeltaTextCodec.decodeToPlainText(row.tomorrowRiskDeltaJson),
       createdAt: row.createdAt,
@@ -39,7 +39,7 @@ abstract final class DayPlanMapper {
       plannedEndAt: Value<DateTime?>(dayPlan.plannedEndAt),
       endOfDayAt: Value<DateTime?>(dayPlan.endOfDayAt),
       status: Value<String>(_statusToString(dayPlan.status)),
-      summaryDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(dayPlan.summary)),
+      summaryDeltaJson: Value<String?>(dayPlan.summary),
       reflectionDeltaJson: Value<String?>(DeltaTextCodec.encodePlainText(dayPlan.reflection)),
       tomorrowRiskDeltaJson:
           Value<String?>(DeltaTextCodec.encodePlainText(dayPlan.tomorrowRisk)),

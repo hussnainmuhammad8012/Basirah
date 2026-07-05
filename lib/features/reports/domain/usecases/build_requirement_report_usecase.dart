@@ -2,12 +2,15 @@
 /// 7.12, "Requirement report contents").
 library;
 
+import '../../../../core/utils/delta_text_codec.dart';
 import '../../../craving_logs/domain/entities/craving_cycle.dart';
 import '../../../craving_logs/domain/entities/craving_event.dart';
 import '../../../day_planning/domain/entities/work_entry.dart';
+import 'report_details_helper.dart';
 import '../../../procrastination_logs/domain/entities/procrastination_cycle.dart';
 import '../../../procrastination_logs/domain/entities/procrastination_event.dart';
 import '../../../requirements/domain/entities/requirement.dart';
+import '../../../day_to_day_tasks/domain/entities/day_to_day_task_assignment.dart';
 import '../entities/report_document.dart';
 import '../rendering/report_format_utils.dart';
 
@@ -23,6 +26,8 @@ class BuildRequirementReportUseCase {
     required List<CravingCycle> cravingCycles,
     required List<ProcrastinationEvent> procrastinationEvents,
     required List<ProcrastinationCycle> procrastinationCycles,
+    Map<String, List<DayToDayTaskAssignment>> dayTasksByPlanId = const <String, List<DayToDayTaskAssignment>>{},
+    Map<String, String> daySummariesByPlanId = const <String, String>{},
     Map<String, String> cravingCatalogNames = const <String, String>{},
     Map<String, String> procrastinationCatalogNames = const <String, String>{},
   }) {
@@ -49,8 +54,8 @@ class BuildRequirementReportUseCase {
               ReportField('Importance', ReportFormatUtils.rating(requirement.importanceRating)),
           ],
           paragraphs: <String>[
-            if (requirement.description != null) requirement.description!,
-            if (requirement.whyFits != null) 'Why this fits: ${requirement.whyFits}',
+            if (requirement.description != null) DeltaTextCodec.decodeToPlainText(requirement.description) ?? '',
+            if (requirement.whyFits != null) 'Why this fits: ${DeltaTextCodec.decodeToPlainText(requirement.whyFits) ?? ""}',
           ],
         ),
         ReportSection(
@@ -68,29 +73,34 @@ class BuildRequirementReportUseCase {
           ],
         ),
         ReportSection(
-          title: 'Cravings attached',
-          fields: <ReportField>[
-            ReportField('Events', '${cravingEvents.length}'),
-            ReportField('Cycles', '${cravingCycles.length}'),
-          ],
-          bullets: cravingEvents
-              .map((CravingEvent e) =>
-                  '${cravingCatalogNames[e.cravingCatalogId] ?? e.freeTextName ?? 'Craving'} \u2014 '
-                  '${ReportFormatUtils.titleCaseFromCamel(e.outcome.name)} (${ReportFormatUtils.dateTime(e.occurredAt)})')
-              .toList(growable: false),
+          title: 'Daily habits on work days',
+          subsections: workEntries.map((WorkEntry w) {
+            final String dateStr = ReportFormatUtils.date(w.startedAt);
+            final List<DayToDayTaskAssignment> tasks = dayTasksByPlanId[w.dayPlanId] ?? const <DayToDayTaskAssignment>[];
+            final List<String> bullets = tasks.isEmpty
+                ? const <String>['No day-to-day tasks tracked on this day.']
+                : tasks
+                    .map((DayToDayTaskAssignment a) =>
+                        '${a.title} \u2014 ${ReportFormatUtils.titleCaseFromCamel(a.status.name)}'
+                        '${a.justification != null ? ": ${a.justification}" : ""}')
+                    .toList();
+
+            final String? rawSummary = daySummariesByPlanId[w.dayPlanId];
+            final String? decodedSummary = rawSummary != null ? DeltaTextCodec.decodeToPlainText(rawSummary) : null;
+
+            return ReportSection(
+              title: '$dateStr \u2014 worked ${ReportFormatUtils.minutes(w.workedMinutes)}',
+              paragraphs: <String>[
+                if (decodedSummary != null && decodedSummary.trim().isNotEmpty) 'Day Summary: $decodedSummary',
+              ],
+              bullets: bullets,
+            );
+          }).toList(),
         ),
-        ReportSection(
-          title: 'Procrastination attached',
-          fields: <ReportField>[
-            ReportField('Events', '${procrastinationEvents.length}'),
-            ReportField('Cycles', '${procrastinationCycles.length}'),
-          ],
-          bullets: procrastinationEvents
-              .map((ProcrastinationEvent e) =>
-                  '${procrastinationCatalogNames[e.procrastinationCatalogId] ?? 'Procrastination'} \u2014 '
-                  '${ReportFormatUtils.minutes(e.durationMinutes)} (${ReportFormatUtils.dateTime(e.startedAt)})')
-              .toList(growable: false),
-        ),
+        if (cravingEvents.isNotEmpty)
+          ReportDetailsHelper.buildDetailedCravingsSection(cravingEvents, cravingCatalogNames),
+        if (procrastinationEvents.isNotEmpty)
+          ReportDetailsHelper.buildDetailedProcrastinationSection(procrastinationEvents, procrastinationCatalogNames),
         ReportSection(
           title: 'Lessons',
           paragraphs: <String>[

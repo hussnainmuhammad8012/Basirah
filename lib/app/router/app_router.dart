@@ -33,6 +33,8 @@ import '../../features/requirements/presentation/screens/requirement_detail_scre
 import '../../features/settings/presentation/screens/lock_screen.dart';
 import '../../features/settings/presentation/screens/pin_setup_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/day_to_day_tasks/presentation/screens/day_to_day_tasks_list_screen.dart';
+import '../../features/day_to_day_tasks/presentation/screens/create_edit_day_to_day_task_screen.dart';
 import '../../features/urge_timer/presentation/screens/grounding_notes_screen.dart';
 import '../../features/urge_timer/presentation/screens/urge_timer_screen.dart';
 import 'route_names.dart';
@@ -176,6 +178,20 @@ GoRouter buildAppRouter({required String initialLocation}) {
       GoRoute(
         path: RouteNames.reports,
         builder: (BuildContext context, GoRouterState state) => const ReportsHomeScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.dayToDayTasks,
+        builder: (BuildContext context, GoRouterState state) => const DayToDayTasksListScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.createDayToDayTask,
+        builder: (BuildContext context, GoRouterState state) => const CreateEditDayToDayTaskScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.editDayToDayTask,
+        builder: (BuildContext context, GoRouterState state) => CreateEditDayToDayTaskScreen(
+          taskId: state.pathParameters['taskId'],
+        ),
       ),
       GoRoute(
         path: RouteNames.settings,
